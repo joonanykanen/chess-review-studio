@@ -1,19 +1,28 @@
-# Chess Review Studio v0.1.0-alpha.1 — desktop alpha
+# Chess Review Studio v0.1.0-alpha.2 — desktop alpha
 
-The first downloadable desktop build: an Electron wrapper around the local Chess
-Review Studio editor. Each installer bundles Electron, Node, ffmpeg and ffprobe — no
-runtime dependencies.
+The second desktop alpha: an Electron wrapper around the local Chess Review Studio
+editor. Each installer bundles Electron, Node, ffmpeg and ffprobe — no runtime
+dependencies.
 
 ## Downloads
 
 | Platform | Asset |
 |---|---|
-| macOS Apple Silicon (arm64) | `Chess-Review-Studio-0.1.0-alpha.1-mac-arm64.dmg` |
-| macOS Intel (x64) | `Chess-Review-Studio-0.1.0-alpha.1-mac-x64.dmg` |
-| Windows x64 | `Chess-Review-Studio-0.1.0-alpha.1-win-x64.exe` |
-| Linux x64 | `Chess-Review-Studio-0.1.0-alpha.1-linux-x86_64.AppImage` |
+| macOS Apple Silicon (arm64) | `Chess-Review-Studio-0.1.0-alpha.2-mac-arm64.dmg` |
+| macOS Intel (x64) | `Chess-Review-Studio-0.1.0-alpha.2-mac-x64.dmg` |
+| Windows x64 | `Chess-Review-Studio-0.1.0-alpha.2-win-x64.exe` |
+| Linux x64 | `Chess-Review-Studio-0.1.0-alpha.2-linux-x86_64.AppImage` |
 
 Checksums are attached as `SHA256SUMS.txt`.
+
+## What changed since alpha.1
+
+- Refreshed the Inaccuracy, Mistake and Blunder marks with the compact chisel-cut
+  question marks (Option B).
+- Fixed the Excellent thumbs-up in the exported video and rendered stills: the Node
+  renderer was missing the browser's `Path2D` global and fell back to a blocky glyph.
+  It now uses the bundled Font Awesome thumbs-up path, matching the editor preview.
+- Re-rendered the demo MP4 and refreshed the documentation screenshots.
 
 ## Expected OS warnings
 

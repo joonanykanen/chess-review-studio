@@ -19,19 +19,19 @@ available as an alpha desktop app for macOS, Windows and Linux.
 
 The demo uses a 26.6 s excerpt from *Breaking Bad*. See [Footage and attribution](#footage-and-attribution).
 
-## Desktop alpha — v0.1.0-alpha.1
+## Desktop alpha — v0.1.0-alpha.2
 
-[Download from GitHub Releases](https://github.com/joonanykanen/chess-review-studio/releases/tag/v0.1.0-alpha.1).
+[Download from GitHub Releases](https://github.com/joonanykanen/chess-review-studio/releases/tag/v0.1.0-alpha.2).
 The installers include Electron, Node, ffmpeg and ffprobe, so there is nothing else to install.
 
 | Platform | Installer |
 |---|---|
-| macOS Apple Silicon | [Chess-Review-Studio-0.1.0-alpha.1-mac-arm64.dmg](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.1/Chess-Review-Studio-0.1.0-alpha.1-mac-arm64.dmg) |
-| macOS Intel | [Chess-Review-Studio-0.1.0-alpha.1-mac-x64.dmg](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.1/Chess-Review-Studio-0.1.0-alpha.1-mac-x64.dmg) |
-| Windows x64 | [Chess-Review-Studio-0.1.0-alpha.1-win-x64.exe](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.1/Chess-Review-Studio-0.1.0-alpha.1-win-x64.exe) |
-| Linux x64 | [Chess-Review-Studio-0.1.0-alpha.1-linux-x86_64.AppImage](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.1/Chess-Review-Studio-0.1.0-alpha.1-linux-x86_64.AppImage) |
+| macOS Apple Silicon | [Chess-Review-Studio-0.1.0-alpha.2-mac-arm64.dmg](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.2/Chess-Review-Studio-0.1.0-alpha.2-mac-arm64.dmg) |
+| macOS Intel | [Chess-Review-Studio-0.1.0-alpha.2-mac-x64.dmg](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.2/Chess-Review-Studio-0.1.0-alpha.2-mac-x64.dmg) |
+| Windows x64 | [Chess-Review-Studio-0.1.0-alpha.2-win-x64.exe](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.2/Chess-Review-Studio-0.1.0-alpha.2-win-x64.exe) |
+| Linux x64 | [Chess-Review-Studio-0.1.0-alpha.2-linux-x86_64.AppImage](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.2/Chess-Review-Studio-0.1.0-alpha.2-linux-x86_64.AppImage) |
 
-[SHA-256 checksums](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.1/SHA256SUMS.txt)
+[SHA-256 checksums](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.2/SHA256SUMS.txt)
 
 **This is an unsigned, unnotarized alpha — scary OS warnings are expected.**
 macOS: right-click the app → **Open**, then confirm (or allow it under System Settings →

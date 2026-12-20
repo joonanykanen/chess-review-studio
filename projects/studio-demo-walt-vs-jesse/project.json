@@ -118,7 +118,7 @@
     {
       "id": "d03",
       "at": 18.45,
-      "dur": 6.0,
+      "dur": 6,
       "side": "white",
       "moveNo": "3.",
       "notation": "It's Gonna Have To Be You",
@@ -166,5 +166,5 @@
     }
   ],
   "createdAt": "2026-12-20T16:30:00.000Z",
-  "updatedAt": "2026-12-20T19:59:55.377Z"
+  "updatedAt": "2026-12-20T21:12:06.245Z"
 }

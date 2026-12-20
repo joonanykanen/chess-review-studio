@@ -92,6 +92,7 @@ check('evaluation bar uses the calibrated win-probability curve', () => {
 
 check('every classification badge renders', () => {
   registerFonts();
+  assert.equal(typeof globalThis.Path2D, 'function', 'Node badge renderer needs Path2D for the thumbs-up glyph');
   const canvas = createCanvas(64, 64);
   const ctx = canvas.getContext('2d');
   for (const key of CLASSIFICATION_ORDER) {
