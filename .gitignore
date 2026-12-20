@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+*.log
+npm-debug.log*
+.env
+.env.*
+projects/*/exports/*.mp4
+!projects/studio-demo-walt-vs-jesse/exports/studio-demo-walt-vs-jesse-720p.mp4

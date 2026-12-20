@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Review Studio</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.86 5.8 6.4.93-4.63 4.51 1.09 6.37L12 17.2l-5.72 3.01 1.09-6.37L2.74 9.33l6.4-.93z"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Chess Review Studio</span>
+          <span class="brand-tag">Turn any clip into a chess review</span>
+        </span>
+      </div>
+
+      <div class="project-switcher">
+        <select id="project-select" aria-label="Current project" title="Switch project"></select>
+        <button id="new-project-btn" class="btn btn-sm btn-subtle" type="button" title="Create a new project">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          New
+        </button>
+      </div>
+
+      <div class="topbar-spacer"></div>
+
+      <div class="topbar-right">
+        <div id="save-state" class="save-state" data-state="saved" title="Changes save automatically">
+          <span class="dot"></span><span id="save-state-text">Saved</span>
+        </div>
+        <button id="help-btn" class="btn btn-icon btn-ghost help-btn" type="button" title="How this works" aria-label="Help">?</button>
+        <button id="export-btn" class="btn btn-primary" type="button" title="Render the finished MP4">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+          Export MP4
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel left-panel">
+        <div class="left-head">
+          <div>
+            <div class="eyebrow">Annotations</div>
+            <h2 class="panel-title">Moves</h2>
+          </div>
+          <button id="add-move-btn" class="btn btn-sm btn-subtle" type="button" title="Add a move annotation at the playhead">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add move
+          </button>
+        </div>
+        <div id="move-list" class="move-list" role="list"></div>
+        <div class="left-foot">
+          <button id="review-btn" class="review-btn" type="button" title="Open the game-review card settings">
+            <span class="review-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.86 5.8 6.4.93-4.63 4.51 1.09 6.37L12 17.2l-5.72 3.01 1.09-6.37L2.74 9.33l6.4-.93z"/></svg>
+            </span>
+            <span class="review-text">
+              <span class="review-title">Game Review</span>
+              <span class="review-sub" id="review-sub">Not placed</span>
+            </span>
+            <svg class="icon review-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <section class="studio-center">
+        <div class="preview-shell" id="preview-shell">
+          <canvas id="preview-canvas" width="1280" height="720" aria-label="Video preview with chess-review annotations"></canvas>
+          <div id="preview-empty" class="preview-empty" hidden></div>
+        </div>
+
+        <div class="transport-bar">
+          <button id="skip-back" class="btn btn-icon btn-ghost btn-sm" type="button" title="Skip back 5 seconds" aria-label="Skip back 5 seconds">
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M11 6L5 12l6 6V6zM19 6l-6 6 6 6V6z"/></svg>
+          </button>
+          <button id="play-btn" class="btn btn-icon btn-primary play-btn" type="button" title="Play / pause (Space)" aria-label="Play">
+            <svg class="icon play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg>
+            <svg class="icon pause-icon" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
+          </button>
+          <button id="skip-forward" class="btn btn-icon btn-ghost btn-sm" type="button" title="Skip forward 5 seconds" aria-label="Skip forward 5 seconds">
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M13 6l6 6-6 6V6zM5 6l6 6-6 6V6z"/></svg>
+          </button>
+          <div class="time-display">
+            <span id="time-current">0:00.0</span><span class="time-sep">/</span><span id="time-total">0:00.0</span>
+          </div>
+          <span id="hold-chip" class="hold-chip" hidden>Typing</span>
+          <div class="transport-spacer"></div>
+          <div class="source-chip" id="source-chip" title="Source clip"></div>
+        </div>
+
+        <div class="timeline-card">
+          <div class="timeline-head">
+            <span>Timeline</span>
+            <span id="timeline-info">Click to seek · source seconds · drag a bar to retime</span>
+          </div>
+          <div class="timeline-wrap">
+            <canvas id="timeline-canvas" height="90" aria-label="Project timeline"></canvas>
+          </div>
+        </div>
+        <div class="stage-help">Tip: pause on an annotation, then drag its badge or card in the preview to position it.</div>
+      </section>
+
+      <aside class="panel right-panel">
+        <div id="inspector" class="inspector"></div>
+      </aside>
+    </main>
+  </div>
+
+  <video id="source-video" class="source-video" playsinline preload="auto"></video>
+
+  <dialog id="new-project-dialog" class="modal">
+    <form id="new-project-form" novalidate>
+      <div class="modal-head">
+        <h2 class="modal-title">Create a new review</h2>
+        <p class="modal-sub">Pick a source clip. Everything else stays editable.</p>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Project name</span>
+          <input id="new-project-name" class="input" type="text" maxlength="100" autocomplete="off" placeholder="e.g. Gus vs Lalo">
+        </label>
+        <div class="field">
+          <span>Source video</span>
+          <div id="new-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose a source video">
+            <input id="new-video-file" type="file" accept="video/*,.mkv,.avi" hidden>
+            <div class="dz-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            </div>
+            <div class="dz-main" id="dz-main">Click or drop a video here</div>
+            <div class="dz-sub" id="dz-sub">MP4, MOV, WebM or MKV · MP4 (H.264) previews best</div>
+          </div>
+        </div>
+        <div id="new-project-progress" class="upload-progress" hidden>
+          <div class="progress"><div id="new-upload-bar" class="progress-inner"></div></div>
+          <div class="upload-row"><span id="new-upload-label">Uploading video…</span><span id="new-upload-pct">0%</span></div>
+        </div>
+        <p id="new-project-error" class="form-error" hidden></p>
+      </div>
+      <div class="modal-foot">
+        <button id="new-project-cancel" class="btn btn-ghost" type="button">Cancel</button>
+        <button id="new-project-submit" class="btn btn-primary" type="submit">Create project</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="help-dialog" class="modal help-modal">
+    <div class="modal-head modal-head-row">
+      <div>
+        <h2 class="modal-title">How Chess Review Studio works</h2>
+        <p class="modal-sub">A quick tour before your first review.</p>
+      </div>
+      <button id="help-close" class="btn btn-icon btn-ghost btn-sm" type="button" aria-label="Close help">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body help-body">
+      <ol class="steps">
+        <li><strong>Create a project</strong> with the source clip whose dialogue you want to annotate.</li>
+        <li><strong>Add moves.</strong> Park the playhead just after the line you are annotating has finished and click “Add move”. Put the card after its dialogue, not before it. Pick a classification, type the move name and commentary, and optionally a “Better was” line and a tag.</li>
+        <li><strong>Pause with the card.</strong> By default the source stays frozen and the dialogue drops out until the explanation finishes typing, then holds for an extra pause before resuming. Tune this under Project → “Freeze while cards type” and under Audio → “Typing while the text reveals”.</li>
+        <li><strong>Place it.</strong> Select the move and pause on it. Drag the coloured badge or the card in the preview (or use the Position fields) so it sits next to the right speaker.</li>
+        <li><strong>Set the evaluation</strong> after each move if you want the bar to react. Positive favours White, negative favours Black.</li>
+        <li><strong>Finish with the Game Review card</strong> in the Review tab. Move counts are calculated automatically from your annotations; enter accuracies and choose when the card appears. By default the card sits at the clip end and freezes the final frame for a short hold.</li>
+        <li><strong>Export MP4.</strong> Rendering happens locally with ffmpeg and includes keyboard clacks on every move (configurable per move).</li>
+      </ol>
+      <h3>Keyboard</h3>
+      <div class="shortcut-grid">
+        <span class="kbd">Space</span><span>Play / pause the source</span>
+        <span class="kbd">Delete</span><span>Delete the selected move</span>
+        <span class="kbd">Esc</span><span>Leave the move inspector</span>
+        <span class="kbd">⌘/Ctrl + S</span><span>Save now (autosave is already on)</span>
+      </div>
+      <h3>Good to know</h3>
+      <ul class="notes">
+        <li>Clicking a move jumps to a point where its text is fully revealed, so it is easy to position. Use “Preview move” to watch it type in from the start, including the typing freeze and extra pause.</li>
+        <li>Timeline and waveform times are source seconds. Each card freezes the source for its whole typing time plus an extra pause; the Project tab shows the total added time. The frozen Game Review hold is added after the clip ends.</li>
+        <li>Text reveal speed, entry fades and the evaluation animation are in the Project tab.</li>
+        <li>The Game Review footer is optional — clear the Footer line field in the Review tab to hide it.</li>
+        <li>The browser preview needs a format Chrome/Safari/Firefox can play (MP4 H.264 works everywhere). The exporter itself uses ffmpeg, so it can decode more formats — but a playable proxy makes editing much nicer.</li>
+        <li>All data stays on this machine in <code>projects/</code> next to the studio.</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <div id="render-panel" class="render-panel" hidden>
+    <div class="render-head">
+      <div>
+        <div class="eyebrow">Export</div>
+        <div class="render-title" id="render-title">Rendering MP4</div>
+      </div>
+      <button id="render-close" class="btn btn-icon btn-ghost btn-sm" type="button" title="Close" aria-label="Close" hidden>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="progress"><div id="render-bar" class="progress-inner"></div></div>
+    <div class="render-row"><span id="render-phase">Starting…</span><span id="render-pct">0%</span></div>
+    <div class="render-actions">
+      <button id="render-cancel" class="btn btn-sm btn-danger" type="button">Cancel render</button>
+      <a id="render-download" class="btn btn-sm btn-primary" download hidden>Download MP4</a>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

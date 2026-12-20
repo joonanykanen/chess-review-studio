@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "id": "studio-demo-walt-vs-jesse",
+  "name": "Studio Demo — Walt vs Jesse",
+  "notes": "Clean 26.6 s excerpt from the reference clip. Speaker order is the show's ordering: Jesse asks “Did you do it?” (the card follows the second occurrence at 10.2 s), Walt says “I can't, now.” (card at 15.6 s) and “It's gonna have to be you.” (card at 18.45 s), Jesse answers “What? No way, man!” (card at 20.9 s), then Walt explains what Jesse has to do. Each card freezes the source through its typing and the extra 1.4 s pause. The Game Review card appears at the end (26.6 s) over the frozen final frame, which is held for 4.2 s. HUD name plates cover the clip's burnt-in score bug; the annotation cards, eval bar and review card are newly rendered. The optional Game Review footer is left empty in this demo.",
+  "video": "source.mp4",
+  "players": {
+    "white": {
+      "name": "Walt",
+      "label": "White",
+      "avatar": "avatar-walt.png"
+    },
+    "black": {
+      "name": "Jesse",
+      "label": "Black",
+      "avatar": "avatar-jesse.png"
+    }
+  },
+  "hud": {
+    "show": true,
+    "evalStart": -0.4,
+    "evalAnimation": 1.1,
+    "plates": true
+  },
+  "typing": {
+    "enabled": true,
+    "rate": 36,
+    "delay": 0.2
+  },
+  "freeze": {
+    "enabled": true,
+    "duration": 1.4
+  },
+  "annotations": {
+    "fadeIn": 0.22,
+    "fadeOut": 0.22
+  },
+  "audio": {
+    "sourceGain": 1,
+    "keyboard": {
+      "enabled": true,
+      "gain": 0.55,
+      "mode": "typing"
+    }
+  },
+  "review": {
+    "show": true,
+    "at": 26.6,
+    "title": "Game Review",
+    "footer": "",
+    "accuracy": {
+      "white": 95.3,
+      "black": 84.7
+    },
+    "center": {
+      "x": 680,
+      "y": 345
+    },
+    "dim": 0.5,
+    "freeze": true,
+    "hold": 4.2
+  },
+  "output": {
+    "width": 1280,
+    "height": 720,
+    "fps": 60,
+    "crf": 16,
+    "preset": "medium",
+    "audioBitrate": "256k"
+  },
+  "events": [
+    {
+      "id": "d01",
+      "at": 10.2,
+      "dur": 6.8,
+      "side": "black",
+      "moveNo": "1...",
+      "notation": "Did You Do It",
+      "title": "Did You Do It? is an inaccuracy",
+      "classification": "inaccuracy",
+      "body": "Jesse asks the question instead of making his move. It's a fair question, but it hands Walt the initiative. Better was to act on what he already knew.",
+      "betterWas": "Take The Initiative",
+      "tag": "Tempo",
+      "eval": 0.2,
+      "width": 426,
+      "banner": {
+        "x": 738,
+        "y": 112
+      },
+      "badge": {
+        "cx": 663,
+        "cy": 160
+      },
+      "clack": true
+    },
+    {
+      "id": "d02",
+      "at": 15.6,
+      "dur": 7,
+      "side": "white",
+      "moveNo": "2.",
+      "notation": "I Can't Do It",
+      "classification": "best",
+      "body": "Walt can't do it now. The answer is direct and honest—no bluffing from his side of the board. It doesn't solve the position, but it tells Jesse exactly where things stand.",
+      "tag": "Honest Answer",
+      "eval": 0.5,
+      "width": 426,
+      "banner": {
+        "x": 220,
+        "y": 120
+      },
+      "badge": {
+        "cx": 1038,
+        "cy": 170
+      },
+      "clack": true
+    },
+    {
+      "id": "d03",
+      "at": 18.45,
+      "dur": 6.0,
+      "side": "white",
+      "moveNo": "3.",
+      "notation": "It's Gonna Have To Be You",
+      "classification": "brilliant",
+      "body": "Walt cuts to the point: it has to be Jesse. After saying he can't do it himself, he puts the whole position on Jesse's shoulders. There is no second plan.",
+      "tag": "Only Move",
+      "eval": 1.6,
+      "width": 430,
+      "banner": {
+        "x": 708,
+        "y": 190
+      },
+      "badge": {
+        "cx": 632,
+        "cy": 160
+      },
+      "sacrifice": true,
+      "clack": true
+    },
+    {
+      "id": "d04",
+      "at": 20.9,
+      "dur": 7,
+      "side": "black",
+      "moveNo": "3...",
+      "notation": "No Way, Man",
+      "actor": "",
+      "title": "No Way, Man! is a mistake",
+      "classification": "mistake",
+      "body": "Jesse answers at once: “What? No way, man!” It's an honest reaction, but it doesn't answer the position. Walt has just handed him the only move, and the refusal is a mistake.",
+      "betterWas": "Hear Him Out",
+      "tag": "Refusal",
+      "eval": 2.4,
+      "width": 430,
+      "banner": {
+        "x": 220,
+        "y": 120
+      },
+      "badge": {
+        "cx": 1038,
+        "cy": 170
+      },
+      "sacrifice": false,
+      "clack": true
+    }
+  ],
+  "createdAt": "2026-12-20T16:30:00.000Z",
+  "updatedAt": "2026-12-20T19:59:55.377Z"
+}

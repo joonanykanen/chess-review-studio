@@ -1,0 +1,360 @@
+{
+  "version": 1,
+  "id": "breaking-bad-walt-vs-mike",
+  "name": "Reference template — Breaking Bad (13 moves)",
+  "video": null,
+  "players": {
+    "white": {
+      "name": "Walt",
+      "label": "White",
+      "avatar": null
+    },
+    "black": {
+      "name": "Mike",
+      "label": "Black",
+      "avatar": null
+    }
+  },
+  "hud": {
+    "show": true,
+    "evalStart": -4,
+    "evalAnimation": 1.1,
+    "plates": false
+  },
+  "typing": {
+    "enabled": true,
+    "rate": 30,
+    "delay": 0.25
+  },
+  "annotations": {
+    "fadeIn": 0.25,
+    "fadeOut": 0.25
+  },
+  "audio": {
+    "sourceGain": 1,
+    "keyboard": {
+      "enabled": true,
+      "gain": 0.6,
+      "mode": "typing"
+    }
+  },
+  "review": {
+    "show": true,
+    "at": 275.2,
+    "title": "Game Review",
+    "footer": "Game continues...",
+    "accuracy": {
+      "white": 99,
+      "black": 69.6
+    },
+    "center": {
+      "x": 680,
+      "y": 360
+    },
+    "dim": 0.5
+  },
+  "output": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "crf": 16,
+    "preset": "medium",
+    "audioBitrate": "256k"
+  },
+  "events": [
+    {
+      "id": "m01",
+      "at": 7.2,
+      "dur": 6.6,
+      "side": "white",
+      "moveNo": "1",
+      "notation": "Don't Do This",
+      "classification": "book",
+      "body": "Walt pleads with Mike not to go through with it. He is already caught, and begging for his life.",
+      "tag": "Standard opening",
+      "eval": -4,
+      "width": 424,
+      "banner": {
+        "x": 234,
+        "y": 80
+      },
+      "badge": {
+        "cx": 1092,
+        "cy": 170
+      },
+      "clack": true
+    },
+    {
+      "id": "m02",
+      "at": 21.2,
+      "dur": 7,
+      "side": "black",
+      "moveNo": "1...",
+      "notation": "Downstairs",
+      "classification": "best",
+      "body": "Mike says that unfortunately he has to, and sends Walt downstairs. Calm and firm, he keeps Walt on the losing side.",
+      "tag": "Forcing Move",
+      "eval": -4.5,
+      "width": 426,
+      "banner": {
+        "x": 654,
+        "y": 84
+      },
+      "badge": {
+        "cx": 561,
+        "cy": 143
+      },
+      "clack": true
+    },
+    {
+      "id": "m03",
+      "at": 43.2,
+      "dur": 9.8,
+      "side": "white",
+      "moveNo": "2",
+      "notation": "Cook For Free",
+      "classification": "good",
+      "body": "Walt offers to cook for free and begs to talk to Gus, stepping toward Mike. Throwing a tantrum isn't the best move on the board, but he is desperate for something that gets him out.",
+      "eval": -4.8,
+      "width": 334,
+      "banner": {
+        "x": 154,
+        "y": 160
+      },
+      "badge": {
+        "cx": 1076,
+        "cy": 284
+      },
+      "clack": true
+    },
+    {
+      "id": "m04",
+      "at": 61.2,
+      "dur": 8.8,
+      "side": "black",
+      "moveNo": "2...",
+      "notation": "I'm Sorry",
+      "classification": "mistake",
+      "body": "Mike tells him to shut up, then quietly says he can't make that happen and he's sorry. Apologising is unnecessary and gives Walter time to think.",
+      "betterWas": "Walk Him Down",
+      "tag": "Loss of Tempo",
+      "eval": -2,
+      "width": 423,
+      "banner": {
+        "x": 686,
+        "y": 147
+      },
+      "badge": {
+        "cx": 599,
+        "cy": 198
+      },
+      "clack": true
+    },
+    {
+      "id": "m05",
+      "at": 97.2,
+      "dur": 10.3,
+      "side": "white",
+      "moveNo": "3",
+      "notation": "Gives Up Jesse",
+      "classification": "great",
+      "body": "Walt offers to give up Jesse, who is in Albuquerque. It is desperate, but it turns Mike's pause into a deal opportunity and puts Walt back in the game, though he is still losing.",
+      "tag": "Decoy",
+      "eval": -1.5,
+      "width": 426,
+      "banner": {
+        "x": 179,
+        "y": 187
+      },
+      "badge": {
+        "cx": 545,
+        "cy": 105
+      },
+      "clack": true
+    },
+    {
+      "id": "m06",
+      "at": 111.2,
+      "dur": 6.8,
+      "side": "black",
+      "moveNo": "3...",
+      "notation": "Address Now",
+      "classification": "good",
+      "body": "Mike wants Jesse's address right now. Holding Walt to a concrete answer keeps the pressure on and tips the bar back his way.",
+      "tag": "Forcing Move",
+      "eval": -1.8,
+      "width": 336,
+      "banner": {
+        "x": 339,
+        "y": 240
+      },
+      "badge": {
+        "cx": 498,
+        "cy": 143
+      },
+      "clack": true
+    },
+    {
+      "id": "m07",
+      "at": 135.2,
+      "dur": 7.8,
+      "side": "white",
+      "moveNo": "4",
+      "notation": "Just My Phone",
+      "classification": "best",
+      "body": "Walt says Jesse moves around, and asks to call him so he can set up a meeting. An amazing find that keeps him in the game.",
+      "eval": -1.8,
+      "width": 334,
+      "banner": {
+        "x": 154,
+        "y": 180
+      },
+      "badge": {
+        "cx": 1079,
+        "cy": 297
+      },
+      "clack": true
+    },
+    {
+      "id": "m08",
+      "at": 148.7,
+      "dur": 9.8,
+      "side": "black",
+      "moveNo": "4...",
+      "notation": "Allows The Call",
+      "classification": "blunder",
+      "body": "Mike lets Walt dial Jesse himself. He wants Jesse and is listening at Walt's ear, so it looks safe, but it hands Walt a line to his partner.",
+      "betterWas": "Hold The Phone",
+      "tag": "Hanging Piece",
+      "eval": 3,
+      "width": 425,
+      "banner": {
+        "x": 739,
+        "y": 100
+      },
+      "badge": {
+        "cx": 655,
+        "cy": 237
+      },
+      "clack": true
+    },
+    {
+      "id": "m09",
+      "at": 197.2,
+      "dur": 11.6,
+      "side": "white",
+      "moveNo": "5",
+      "notation": "Has To Be You",
+      "classification": "brilliant",
+      "body": "With Mike at his ear, Walt tells Jesse he has to do it himself. Revealing the plan looks insane, but Jesse has a twenty minute head start. We can only guess why Mike didn't shut him down after the first few words.",
+      "sacrifice": true,
+      "eval": 4,
+      "width": 430,
+      "banner": {
+        "x": 649,
+        "y": 195
+      },
+      "badge": {
+        "cx": 556,
+        "cy": 257
+      },
+      "clack": true
+    },
+    {
+      "id": "m10",
+      "at": 213.7,
+      "dur": 8.3,
+      "side": "black",
+      "moveNo": "5...",
+      "notation": "Grabs The Phone",
+      "classification": "best",
+      "body": "Mike and Victor grab Walt and take the phone while he keeps shouting. It cuts the line to Jesse, but the instructions are already out.",
+      "tag": "Interference",
+      "eval": 4,
+      "width": 335,
+      "banner": {
+        "x": 340,
+        "y": 280
+      },
+      "badge": {
+        "cx": 455,
+        "cy": 142
+      },
+      "clack": true
+    },
+    {
+      "id": "m11",
+      "at": 225.7,
+      "dur": 7.3,
+      "side": "white",
+      "moveNo": "6",
+      "notation": "Jesse Runs",
+      "actor": "Jesse",
+      "classification": "best",
+      "body": "Jesse hangs up, grabs his gun and runs off. Walt's partner is now the most dangerous piece on the board, with 2 tempos.",
+      "tag": "Advance",
+      "eval": 4.5,
+      "width": 337,
+      "banner": {
+        "x": 743,
+        "y": 265
+      },
+      "badge": {
+        "cx": 619,
+        "cy": 342
+      },
+      "clack": true
+    },
+    {
+      "id": "m12",
+      "at": 242.2,
+      "dur": 7.3,
+      "side": "black",
+      "moveNo": "6...",
+      "notation": "What Was That",
+      "classification": "inaccuracy",
+      "body": "With his gun on Walt, Mike asks what the hell that was. Every second he spends asking is a second of Jesse's head start.",
+      "betterWas": "Send Victor",
+      "eval": 5.5,
+      "width": 333,
+      "banner": {
+        "x": 447,
+        "y": 240
+      },
+      "badge": {
+        "cx": 490,
+        "cy": 160
+      },
+      "clack": true
+    },
+    {
+      "id": "m13",
+      "at": 264.2,
+      "dur": 10.2,
+      "side": "white",
+      "moveNo": "7",
+      "notation": "Needs Me",
+      "classification": "great",
+      "body": "Walt warns Mike off, since his boss will need him, and gives the address of Gale (the other chemist) which is where Jesse is headed. The call at move 5 is now a discovered check.",
+      "tag": "Discovered Check",
+      "eval": 5.5,
+      "width": 336,
+      "banner": {
+        "x": 144,
+        "y": 219
+      },
+      "badge": {
+        "cx": 583,
+        "cy": 292
+      },
+      "clack": true
+    }
+  ],
+  "createdAt": "2026-12-20T15:00:00.000Z",
+  "updatedAt": "2026-12-20T16:00:00.000Z",
+  "notes": "Text-only 13-move reference card dataset, kept for study and tests. The reference video, its footage, avatars and original overlays are not included in this repository. Card data follows the analysis video credited in CREDITS.md.",
+  "freeze": {
+    "enabled": true,
+    "duration": 1.2
+  }
+}
