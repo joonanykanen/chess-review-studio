@@ -209,22 +209,41 @@ function glyphExclamation(ctx, cx, r, scale = 1) {
   ctx.restore();
 }
 
-function glyphQuestion(ctx, cx, r, scale = 1) {
+// A chunky, chisel-cut question mark: flat upper-left terminal, broad arch,
+// thick sweeping body and a square dot. The points are a hand-cleaned vector
+// outline in units of the badge radius; x is centred on the glyph body.
+const CHISEL_QUESTION = [
+  [0.0513, 0.2098], [-0.1539, 0.2098], [-0.1632, 0.2051], [-0.1795, 0.1888],
+  [-0.1795, 0.0816], [-0.1655, 0.0303], [-0.1189, -0.049], [-0.0793, -0.0932],
+  [0.0046, -0.1632], [0.0583, -0.2215], [0.0769, -0.2634], [0.0769, -0.3054],
+  [0.0676, -0.3287], [0.0466, -0.3543], [0.0046, -0.3776], [-0.0653, -0.3823],
+  [-0.1026, -0.373], [-0.1912, -0.3217], [-0.2191, -0.3217], [-0.2494, -0.352],
+  [-0.3473, -0.4779], [-0.3427, -0.5012], [-0.3194, -0.5245], [-0.2658, -0.5641],
+  [-0.1446, -0.6154], [-0.07, -0.6294], [0.0186, -0.6294], [0.0792, -0.62],
+  [0.1771, -0.5827], [0.2471, -0.5361], [0.3053, -0.4685], [0.3333, -0.4126],
+  [0.3473, -0.3566], [0.3473, -0.2494], [0.3333, -0.1935], [0.3007, -0.1282],
+  [0.2541, -0.0676], [0.1445, 0.0326], [0.1002, 0.0816], [0.0816, 0.1142],
+  [0.0769, 0.1888], [0.0536, 0.2075],
+];
+
+/** The chisel question mark used by the mistake, blunder and inaccuracy badges. */
+function glyphChiselQuestion(ctx, cx, r, scale = 1) {
   ctx.save();
   ctx.translate(cx, 0);
   ctx.scale(scale, scale);
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 0.2 * r;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-0.16 * r, -0.14 * r);
-  ctx.bezierCurveTo(-0.19 * r, -0.38 * r, 0.19 * r, -0.4 * r, 0.19 * r, -0.14 * r);
-  ctx.bezierCurveTo(0.19 * r, -0.01 * r, 0, -0.02 * r, 0, -0.01 * r);
-  ctx.stroke();
-  const dw = 0.21 * r;
   ctx.fillStyle = '#fff';
-  rr(ctx, -dw / 2, 0.13 * r, dw, 0.2 * r, 0.02 * r);
+  ctx.beginPath();
+  for (let i = 0; i < CHISEL_QUESTION.length; i++) {
+    const [x, y] = CHISEL_QUESTION[i];
+    if (i === 0) ctx.moveTo(x * r, y * r);
+    else ctx.lineTo(x * r, y * r);
+  }
+  ctx.closePath();
+  ctx.fill();
+  // Square dot, matching the exclamation marks.
+  const dw = 0.27 * r;
+  const dh = 0.266 * r;
+  rr(ctx, -0.049 * r - dw / 2, 0.494 * r - dh / 2, dw, dh, 0.035 * r);
   ctx.fill();
   ctx.restore();
 }
@@ -342,19 +361,26 @@ export function drawClassificationGlyph(ctx, classification, r) {
     case 'book':
       glyphBook(ctx, r);
       break;
-    case 'inaccuracy':
-      glyphQuestion(ctx, -0.17 * r, r, 0.9);
-      glyphExclamation(ctx, 0.29 * r, r, 0.9);
+    case 'inaccuracy': {
+      const q = 0.6;
+      glyphChiselQuestion(ctx, -0.19 * r, r, q);
+      // Make the exclamation match the question mark's total height.
+      const ex = (1.257 * q) / 0.771;
+      ctx.save();
+      ctx.translate(0, 0.0415 * r * ex);
+      glyphExclamation(ctx, 0.31 * r, r, ex);
+      ctx.restore();
       break;
+    }
     case 'mistake':
-      glyphQuestion(ctx, 0, r);
+      glyphChiselQuestion(ctx, 0, r, 0.82);
       break;
     case 'miss':
       glyphX(ctx, r);
       break;
     case 'blunder':
-      glyphQuestion(ctx, -0.31 * r, r, 0.9);
-      glyphQuestion(ctx, 0.31 * r, r, 0.9);
+      glyphChiselQuestion(ctx, -0.323 * r * 0.82, r, 0.82);
+      glyphChiselQuestion(ctx, 0.323 * r * 0.82, r, 0.82);
       break;
     default:
       glyphCheck(ctx, r);
