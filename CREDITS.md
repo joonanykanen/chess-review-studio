@@ -59,3 +59,19 @@ or image data. That card data transcribes the reference video's analysis and is
 credited to Analysed Like Chess above.
 
 The studio's own code, UI and original icon drawings were created for this project.
+
+## Desktop alpha build notices
+
+The unsigned alpha desktop builds bundle their own runtime rather than requiring
+Node.js or ffmpeg on the machine. Those components are distributed under their own
+licenses and are not covered by the studio's source:
+
+- **Electron** (MIT), including Chromium/Node runtime notices. Electron-builder places
+  `LICENSE.electron.txt` and `LICENSES.chromium.html` in the app resources.
+- **ffmpeg** via `ffmpeg-static` 5.3.0 (GPL-3.0-or-later) and **ffprobe** via
+  `@ffprobe-installer/ffprobe` 2.1.2 (LGPL-2.1; its platform binary packages declare
+  GPL-3.0). Their license files are included with the bundled packages. If you
+  redistribute a desktop build, check the GPL/LGPL source-availability and notice
+  obligations for these binaries in addition to the footage notice above.
+- Desktop installers also contain the bundled Roboto fonts, Font Awesome glyph,
+  keyboard WAVs and the short Breaking Bad demo excerpt described above.

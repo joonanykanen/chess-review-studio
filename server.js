@@ -12,6 +12,7 @@ import { pipeline } from 'node:stream/promises';
 import { APP_ROOT, PROJECTS_DIR, projectDirOf, readProject } from './lib/node-common.js';
 import { createDefaultProject, normalizeProject } from './lib/default-project.js';
 import { probeVideo, renderProject } from './lib/render-engine.js';
+import { FFMPEG_BIN, FFPROBE_BIN } from './lib/tool-paths.js';
 
 const PORT = Number(process.env.PORT || 7878);
 const HOST = '127.0.0.1';
@@ -136,7 +137,7 @@ async function receiveUpload(req, dest) {
 
 function probeWaveform(videoPath) {
   return new Promise((resolve) => {
-    const ff = spawn('ffmpeg', [
+    const ff = spawn(FFMPEG_BIN, [
       '-v', 'error', '-i', videoPath, '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', 'pipe:1',
     ], { stdio: ['ignore', 'pipe', 'ignore'] });
     const chunks = [];
@@ -306,7 +307,7 @@ app.post('/api/projects/:id/render', (req, res) => {
   if (!project.video) { res.status(400).json({ error: 'This project has no source video.' }); return; }
   const videoPath = path.join(dir, 'media', path.basename(project.video));
   if (!fs.existsSync(videoPath)) { res.status(404).json({ error: 'Source video file is missing.' }); return; }
-  if (spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status !== 0) {
+  if (spawnSync(FFMPEG_BIN, ['-version'], { stdio: 'ignore' }).status !== 0) {
     res.status(500).json({ error: 'ffmpeg was not found on PATH. Install it and restart the studio.' }); return;
   }
   const outW = Number(project.output?.width) || 1280;
@@ -414,8 +415,8 @@ if (!fs.existsSync(PROJECTS_DIR)) fs.mkdirSync(PROJECTS_DIR, { recursive: true }
 const server = app.listen(PORT, HOST, () => {
   const url = `http://${HOST}:${PORT}`;
   console.log(`\n  Chess Review Studio\n  ${url}\n`);
-  const ffmpegOk = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0;
-  const ffprobeOk = spawnSync('ffprobe', ['-version'], { stdio: 'ignore' }).status === 0;
+  const ffmpegOk = spawnSync(FFMPEG_BIN, ['-version'], { stdio: 'ignore' }).status === 0;
+  const ffprobeOk = spawnSync(FFPROBE_BIN, ['-version'], { stdio: 'ignore' }).status === 0;
   if (!ffmpegOk || !ffprobeOk) console.warn('  ⚠ ffmpeg/ffprobe were not found on PATH — export will not work until they are installed.');
   if (process.argv.includes('--open')) {
     const opener = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]];

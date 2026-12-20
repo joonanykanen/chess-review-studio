@@ -6,3 +6,5 @@ npm-debug.log*
 .env.*
 projects/*/exports/*.mp4
 !projects/studio-demo-walt-vs-jesse/exports/studio-demo-walt-vs-jesse-720p.mp4
+
+release/

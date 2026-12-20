@@ -49,6 +49,32 @@ included (see [Included projects and reference data](#included-projects-and-refe
 
 ---
 
+## Desktop app (alpha)
+
+Desktop builds wrap the same local server and UI in Electron. Installers bundle
+Electron, Node and `ffmpeg`/`ffprobe`, so end users do not need Node or ffmpeg installed.
+Download links live in the [README](../README.md) and the GitHub Releases page.
+
+- Run from source after `npm install`: `npm run desktop` (downloads the Electron runtime
+  on first use). `npm run desktop` can only download Electron; the build workflow and
+  `electron-builder` fetch their own copies.
+- Writable projects live in the OS user-data folder instead of the repository — on macOS,
+  for example, `~/Library/Application Support/Chess Review Studio/projects`. The bundled
+  demo is copied there on first launch. Set `CRS_DATA_DIR=/some/path` to override it
+  (useful for tests).
+- Build locally into `release/` (ignored by git): `npm run dist:mac`, `npm run dist:win`
+  or `npm run dist:linux`. The **Desktop build** GitHub Actions workflow builds all four
+  targets on demand: macOS Apple Silicon, macOS Intel, Windows x64 and Linux x64.
+- **Alpha builds are unsigned and not notarized.** macOS Gatekeeper will warn: right-click
+  the app → Open on first launch, or allow it under System Settings → Privacy & Security.
+  On Windows, SmartScreen may say “Windows protected your PC”: More info → Run anyway.
+  On Linux, `chmod +x` the AppImage; if FUSE is unavailable, run it with
+  `--appimage-extract-and-run`.
+- The unsigned alpha bundles also include GPL-licensed ffmpeg/ffprobe binaries; see
+  [CREDITS.md](../CREDITS.md) for third-party notices before redistributing a build.
+
+---
+
 ## What it can do
 
 - **All ten move flavours** — Brilliant, Great, Best, Excellent, Good, Book,
@@ -650,6 +676,10 @@ chess-review-studio/
 ├── assets/
 │   ├── fonts/                # Roboto cuts + OFL license
 │   └── keyboard/             # ten keyboard clack WAVs
+├── desktop/
+│   ├── main.cjs              # Electron shell: local server + BrowserWindow
+│   └── build/icon.png        # app icon
+├── .github/workflows/desktop.yml  # manual 4-target desktop build
 ├── shared/                   # browser + Node renderer code
 │   ├── classifications.js
 │   ├── draw.js
@@ -658,7 +688,8 @@ chess-review-studio/
 ├── lib/
 │   ├── node-common.js
 │   ├── default-project.js
-│   └── render-engine.js      # Skia frames → ffmpeg, audio mix
+│   ├── render-engine.js      # Skia frames → ffmpeg, audio mix
+│   └── tool-paths.js         # bundled ffmpeg/ffprobe paths when packaged
 ├── public/                   # editor UI (vanilla ES modules, no build step)
 │   ├── index.html
 │   ├── style.css
