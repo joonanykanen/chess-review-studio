@@ -1,9 +1,10 @@
 # Chess Review Studio
 
-A local browser editor that turns a source clip into a chess-review-style commentary
-video: animated move cards for ten chess.com-style move flavours, an evaluation bar, a
-player HUD, typing keyboard clicks and a Game Review card. Preview everything live,
-then export a 720p or 1080p MP4 with ffmpeg.
+A local editor that turns a source clip into a chess-review-style commentary video:
+animated move cards for ten chess.com-style move flavours, an evaluation bar, a player
+HUD, typing keyboard clicks and a Game Review card. Preview everything live, then
+export a 720p or 1080p MP4 with ffmpeg. It runs in the browser from source and is
+available as an alpha desktop app for macOS, Windows and Linux.
 
 ![Chess Review Studio editor](docs/screenshots/editor.png)
 
@@ -17,6 +18,28 @@ then export a 720p or 1080p MP4 with ffmpeg.
 ![Game Review card](docs/stills/demo-review.png)
 
 The demo uses a 26.6 s excerpt from *Breaking Bad*. See [Footage and attribution](#footage-and-attribution).
+
+## Desktop alpha — v0.1.0-alpha.1
+
+[Download from GitHub Releases](https://github.com/joonanykanen/chess-review-studio/releases/tag/v0.1.0-alpha.1).
+The installers include Electron, Node, ffmpeg and ffprobe, so there is nothing else to install.
+
+| Platform | Installer |
+|---|---|
+| macOS Apple Silicon | [Chess-Review-Studio-0.1.0-alpha.1-mac-arm64.dmg](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.1/Chess-Review-Studio-0.1.0-alpha.1-mac-arm64.dmg) |
+| macOS Intel | [Chess-Review-Studio-0.1.0-alpha.1-mac-x64.dmg](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.1/Chess-Review-Studio-0.1.0-alpha.1-mac-x64.dmg) |
+| Windows x64 | [Chess-Review-Studio-0.1.0-alpha.1-win-x64.exe](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.1/Chess-Review-Studio-0.1.0-alpha.1-win-x64.exe) |
+| Linux x64 | [Chess-Review-Studio-0.1.0-alpha.1-linux-x86_64.AppImage](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.1/Chess-Review-Studio-0.1.0-alpha.1-linux-x86_64.AppImage) |
+
+[SHA-256 checksums](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.1/SHA256SUMS.txt)
+
+**This is an unsigned, unnotarized alpha — scary OS warnings are expected.**
+macOS: right-click the app → **Open**, then confirm (or allow it under System Settings →
+Privacy & Security). Windows: on the SmartScreen warning choose **More info → Run
+anyway**. Linux: make the AppImage executable (`chmod +x`) and run it; if FUSE is
+missing, use `--appimage-extract-and-run`. The app stores writable projects in your OS
+user-data folder and copies the bundled demo there on first launch. It has no
+auto-update; this is early alpha software, so keep backups.
 
 ## Run locally
 
