@@ -80,6 +80,11 @@ Download links live in the [README](../README.md) and the GitHub Releases page.
 - **All ten move flavours** — Brilliant, Great, Best, Excellent, Good, Book,
   Inaccuracy, Mistake, Miss, Blunder — each with its own colour, glyph and automatic
   move symbol (`!!`, `!`, `?!`, `?`, `×`, `??`).
+- **Checkmate finish** — a separate `#` marker, not a move-quality classification:
+  the notation gets `#`, a small sharp # tile appears beside the winner's HUD name,
+  and the Game Review counts stay exactly as they were.
+- **Dim clip** — an optional black layer over the source only, to keep a bright clip
+  from washing out the evaluation bar and HUD.
 - **Per-move editor** — time, duration, side, move number, actor, notation, custom
   title, commentary, “Better was …”, tag, evaluation-after-move, card width, gift
   (sacrifice) sub-badge, keyboard clack on/off and precise badge/card positions.
@@ -176,7 +181,7 @@ card shows the title that will appear; the subtitle is always generated.
 | Field | Notes |
 |---|---|
 | Appears at / Duration | `Appears at` is source seconds; `Duration` is how long the card is on screen. `Add move` uses the playhead and a 6.5 s default (clamped to the clip). The typing freeze plus extra pause starts at `Appears at`; keep `Duration` long enough to cover them. |
-| Classification | One of the ten classes; changes colour, glyph, title phrase and move symbol. |
+| Classification | One of the ten move classes, or the separate Checkmate finish; changes colour, glyph, title phrase and move symbol. |
 | Side | White or Black. Used for the HUD/Game Review counts and the actor default. |
 | Move no. | Text such as `1`, `2`, `1...`; new moves get the next suggested number. |
 | Actor | Leave blank to use the player name for the side; type a name to override, e.g. `Jesse` in the reference dataset's “Jesse Runs”. |
@@ -208,6 +213,11 @@ The title is `"<notation> <class phrase>"` unless you type a custom title:
 | Mistake | is a mistake | `?` |
 | Miss | is a miss | `×` |
 | Blunder | is a blunder | `??` |
+| Checkmate (finish) | is checkmate | `#` |
+
+`Checkmate` is a finish marker rather than a move-quality rating. Its card gets the `#`
+notation suffix and a small sharp `#` tile beside the winning player's HUD name instead
+of a round classification badge. It is not one of the ten Game Review count rows.
 
 So `Notation: Downstairs`, class Best becomes **“Downstairs is best”** and subtitle
 `1... Mike · Downstairs`. `Allows The Call`, class Blunder becomes
@@ -368,6 +378,11 @@ rounded plates behind the top/bottom player blocks. It is useful when:
 The plates cover the typical 40 px avatar + name block but are not a general
 burned-in-overlay remover. The plates are off by default for new projects.
 
+**Project → HUD & animation → Dim clip (black layer)** covers the source with a
+black layer only — the HUD and cards stay undimmed. Set it to 0.10 for 10% darkening
+on a bright clip; it makes the white share of the left evaluation bar stand out.
+`videoDim` is a top-level project field, clamped to 0–0.8.
+
 The evaluation bar itself is opaque, so a burnt-in bar in the same place is covered
 whenever the studio HUD is shown. Other burnt-in cartoon/score graphics elsewhere in
 the frame will remain visible; use clean footage for those.
@@ -510,6 +525,7 @@ projects/<project-id>/
     "black": { "name": "Jesse", "label": "Black", "avatar": "avatar-jesse.png" }
   },
   "hud": { "show": true, "evalStart": -0.4, "evalAnimation": 1.1, "plates": true },
+  "videoDim": 0,                     // 0–0.8 black layer over the source only
   "typing": { "enabled": true, "rate": 36, "delay": 0.2 },
   "freeze": { "enabled": true, "duration": 1.4 },
   "annotations": { "fadeIn": 0.22, "fadeOut": 0.22 },
@@ -598,13 +614,14 @@ start so you can watch the typewriter reveal.
 npm test
 ```
 
-`scripts/test.js` runs eleven checks with no browser or external service:
+`scripts/test.js` runs twelve checks with no browser or external service:
 
 - classification metadata,
 - auto titles / subtitle symbols,
 - move counts per side for the Studio Demo and the reference dataset,
 - evaluation-bar calibration and animation endpoints,
-- drawing of every classification glyph,
+- drawing of every classification glyph (including the Checkmate finish),
+- Checkmate stays out of the Game Review counts,
 - overlay composition of HUD/move card/Game Review card,
 - the per-card typing-freeze plan (typing duration + extra pause, quantisation, shifted
   overlay/review times and output length),

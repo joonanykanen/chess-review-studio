@@ -26,6 +26,7 @@ import {
 import {
   CLASSIFICATIONS,
   CLASSIFICATION_ORDER,
+  FINISH_CLASSIFICATIONS,
   autoTitle,
   classificationOf,
   subtitleFor,
@@ -95,7 +96,7 @@ export function classificationCounts(project) {
   for (const ev of project.events || []) {
     const side = ev.side === 'black' ? 'black' : 'white';
     const key = ev.classification in CLASSIFICATIONS ? ev.classification : 'good';
-    counts[side][key] = (counts[side][key] || 0) + 1;
+    if (CLASSIFICATION_ORDER.includes(key)) counts[side][key] += 1;
   }
   return counts;
 }
@@ -131,6 +132,29 @@ export function evalAt(project, time) {
 /* ------------------------------------------------------------------ */
 /* HUD                                                                 */
 /* ------------------------------------------------------------------ */
+
+/** A sharp board-notation # in a tiny light tile, shown beside the winner's HUD name. */
+function drawCheckmateMarker(ctx, cx, cy) {
+  const s = 24;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 2;
+  fillRound(ctx, cx - s / 2, cy - s / 2, s, s, 4, '#f3efe4');
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  strokeRound(ctx, cx - s / 2 + 0.5, cy - s / 2 + 0.5, s - 1, s - 1, 4, 'rgba(22, 20, 16, 0.9)', 1.2);
+  ctx.fillStyle = '#171511';
+  ctx.font = font(21, 'bold');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  const m = ctx.measureText('#');
+  const top = m.actualBoundingBoxAscent || 16;
+  const bottom = m.actualBoundingBoxDescent || 1;
+  ctx.fillText('#', cx, cy + (top - bottom) / 2);
+  ctx.restore();
+}
 
 export function drawHud(ctx, project, time, assets = {}) {
   if (project?.hud?.show === false) return;
@@ -193,6 +217,32 @@ export function drawHud(ctx, project, time, assets = {}) {
   }
   if (whiteLabel.trim().toLowerCase() !== whiteName.trim().toLowerCase()) {
     drawShadowText(ctx, whiteLabel, HUD.nameX, HUD.bottomSideY, { color: COLORS.sideLabel });
+  }
+
+  // Checkmate is a finish marker, not a classification badge: a sharp # tile
+  // beside the winning player's name, shown only while the finishing card is up.
+  const mates = activeEvents(project, time).filter((ev) => FINISH_CLASSIFICATIONS.includes(ev.classification));
+  const mate = mates[mates.length - 1];
+  if (mate) {
+    const isBlack = mate.side === 'black';
+    const name = isBlack ? blackName : whiteName;
+    const local = time - numberOr(mate.at, 0);
+    const fadeIn = Math.max(0.01, numberOr(project?.annotations?.fadeIn, DEFAULT_ANNOTATION_FADE.fadeIn));
+    const fadeOut = Math.max(0.01, numberOr(project?.annotations?.fadeOut, DEFAULT_ANNOTATION_FADE.fadeOut));
+    const alpha = smoothstep(clamp(local / fadeIn, 0, 1))
+      * smoothstep(clamp((numberOr(mate.dur, 7) - local) / fadeOut, 0, 1));
+    if (alpha > 0.002) {
+      ctx.font = font(HUD.nameSize, 'medium');
+      const nameW = ctx.measureText(name).width;
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      drawCheckmateMarker(
+        ctx,
+        HUD.nameX + nameW + 17,
+        (isBlack ? HUD.topNameY : HUD.bottomNameY) - 5,
+      );
+      ctx.restore();
+    }
   }
   ctx.restore();
 }
@@ -491,17 +541,21 @@ export function drawAnnotation(ctx, project, ev, time, assets = {}) {
   ctx.restore(); // banner
 
   // ---- Badge --------------------------------------------------------
-  const badgeP = clamp(local / 0.24, 0, 1);
-  const badgeScale = (0.55 + 0.45 * easeOutCubic(badgeP)) * (1 + 0.045 * (easeOutBack(badgeP) - 1));
-  drawClassificationBadge(ctx, {
-    classification: ev.classification,
-    cx: model.badge.cx,
-    cy: model.badge.cy,
-    radius: model.badge.r,
-    alpha,
-    scale: badgeScale,
-    sacrifice: Boolean(ev.sacrifice),
-  });
+  // A finish marker (#) is drawn beside the winner's HUD name instead of using
+  // the ordinary classification circle.
+  if (!FINISH_CLASSIFICATIONS.includes(ev.classification)) {
+    const badgeP = clamp(local / 0.24, 0, 1);
+    const badgeScale = (0.55 + 0.45 * easeOutCubic(badgeP)) * (1 + 0.045 * (easeOutBack(badgeP) - 1));
+    drawClassificationBadge(ctx, {
+      classification: ev.classification,
+      cx: model.badge.cx,
+      cy: model.badge.cy,
+      radius: model.badge.r,
+      alpha,
+      scale: badgeScale,
+      sacrifice: Boolean(ev.sacrifice),
+    });
+  }
 }
 
 export function activeEvents(project, time) {
@@ -664,6 +718,16 @@ export function drawOverlay(ctx, project, time, assets = {}) {
   const reviewAlpha = reviewAlphaAt(project, time);
   ctx.save();
   ctx.textBaseline = 'alphabetic';
+
+  // A light black layer over the source only, so HUD and cards keep full contrast.
+  const videoDim = clamp(numberOr(project?.videoDim, 0), 0, 0.9);
+  if (videoDim > 0) {
+    ctx.save();
+    ctx.globalAlpha *= videoDim;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, DESIGN.width, DESIGN.height);
+    ctx.restore();
+  }
 
   // Dim the scene under the final review card.
   if (reviewAlpha > 0) {

@@ -1,6 +1,6 @@
-# Chess Review Studio v0.1.0-alpha.2 — desktop alpha
+# Chess Review Studio v0.1.0-alpha.3 — desktop alpha
 
-The second desktop alpha: an Electron wrapper around the local Chess Review Studio
+The third desktop alpha: an Electron wrapper around the local Chess Review Studio
 editor. Each installer bundles Electron, Node, ffmpeg and ffprobe — no runtime
 dependencies.
 
@@ -8,21 +8,23 @@ dependencies.
 
 | Platform | Asset |
 |---|---|
-| macOS Apple Silicon (arm64) | `Chess-Review-Studio-0.1.0-alpha.2-mac-arm64.dmg` |
-| macOS Intel (x64) | `Chess-Review-Studio-0.1.0-alpha.2-mac-x64.dmg` |
-| Windows x64 | `Chess-Review-Studio-0.1.0-alpha.2-win-x64.exe` |
-| Linux x64 | `Chess-Review-Studio-0.1.0-alpha.2-linux-x86_64.AppImage` |
+| macOS Apple Silicon (arm64) | `Chess-Review-Studio-0.1.0-alpha.3-mac-arm64.dmg` |
+| macOS Intel (x64) | `Chess-Review-Studio-0.1.0-alpha.3-mac-x64.dmg` |
+| Windows x64 | `Chess-Review-Studio-0.1.0-alpha.3-win-x64.exe` |
+| Linux x64 | `Chess-Review-Studio-0.1.0-alpha.3-linux-x86_64.AppImage` |
 
 Checksums are attached as `SHA256SUMS.txt`.
 
-## What changed since alpha.1
+## What changed since alpha.2
 
-- Refreshed the Inaccuracy, Mistake and Blunder marks with the compact chisel-cut
-  question marks (Option B).
-- Fixed the Excellent thumbs-up in the exported video and rendered stills: the Node
-  renderer was missing the browser's `Path2D` global and fell back to a blocky glyph.
-  It now uses the bundled Font Awesome thumbs-up path, matching the editor preview.
-- Re-rendered the demo MP4 and refreshed the documentation screenshots.
+- Added a separate **Checkmate finish** marker: a sharp `#` tile beside the winning
+  player's HUD name and `#` appended to the notation. It is not one of the ten move
+  classes and is not counted in the Game Review.
+- Added a **Dim clip (black layer)** project setting, to keep bright clips from
+  washing out the evaluation bar and HUD.
+- Fixed a frame-count edge case when the container duration is slightly longer than
+  the video stream, so full-length sources render cleanly.
+- Rebuilt all desktop installers from the new source.
 
 ## Expected OS warnings
 

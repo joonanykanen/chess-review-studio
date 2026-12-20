@@ -2,6 +2,7 @@
 import {
   CLASSIFICATIONS,
   CLASSIFICATION_ORDER,
+  FINISH_CLASSIFICATIONS,
   autoTitle,
   classificationOf,
   subtitleFor,
@@ -310,7 +311,7 @@ async function ensureFonts() {
 }
 
 function buildIconUrls() {
-  for (const key of CLASSIFICATION_ORDER) {
+  for (const key of [...CLASSIFICATION_ORDER, ...FINISH_CLASSIFICATIONS]) {
     const c = document.createElement('canvas');
     c.width = 72; c.height = 72;
     const ctx = c.getContext('2d');
@@ -1145,6 +1146,9 @@ function renderEventInspector(ev) {
           <img class="class-preview" id="event-class-preview" src="${state.iconUrls[ev.classification] || ''}" alt="">
           <select class="input" data-ev="classification">
             ${CLASSIFICATION_ORDER.map((key) => `<option value="${key}" ${key === ev.classification ? 'selected' : ''}>${CLASSIFICATIONS[key].label}</option>`).join('')}
+            <optgroup label="Finish">
+              ${FINISH_CLASSIFICATIONS.map((key) => `<option value="${key}" ${key === ev.classification ? 'selected' : ''}>${CLASSIFICATIONS[key].label}</option>`).join('')}
+            </optgroup>
           </select>
         </div>
       </label>
@@ -1289,6 +1293,13 @@ function renderProjectSettings() {
           </label>
         </div>
         <p class="hint">Positive means White is ahead. The bar moves after each move that has an “Eval after move”.</p>
+        <label class="field" style="margin-top:9px"><span>Dim clip (black layer)</span>
+          <div class="range-row">
+            <input type="range" min="0" max="0.5" step="0.01" data-proj="videoDim" data-unit="%" value="${Number(p.videoDim ?? 0)}">
+            <span class="range-value">${Math.round(Number(p.videoDim ?? 0) * 100)}%</span>
+          </div>
+        </label>
+        <p class="hint">Darkens only the source video. Try 10% on bright clips so the left evaluation bar and HUD stand out.</p>
         <label class="check" style="margin-top:6px"><input type="checkbox" data-proj="typing.enabled" ${p.typing?.enabled !== false ? 'checked' : ''}><span>Typewriter text reveal</span></label>
         <div class="field-grid two" style="margin-top:9px">
           <label class="field"><span>Reveal speed (chars/s)</span>
@@ -1406,7 +1417,7 @@ function renderProjectSettings() {
           <button class="btn btn-xs btn-subtle" id="review-set-at" type="button" data-action="review-set-at">Set to playhead</button>
           <button class="btn btn-xs btn-subtle" id="review-preview" type="button" data-action="review-preview">${ICONS.play} Preview card</button>
         </div>
-        <p class="hint">Move counts are calculated from every annotation: Brilliant, Great, Best … Blunder. Enter the engine accuracy numbers below.</p>
+        <p class="hint">Move counts cover the ten move-quality classes (Brilliant, Great, Best … Blunder); a Checkmate finish is shown as its own # marker and is not counted. Enter the engine accuracy numbers below.</p>
         <p class="hint">“Appears at” is in source seconds. Typing freezes before that point are inserted into the exported video, so the card lands later in the final file. When frozen, put Appears at at the end of the clip: the final frame and silence are held for the Game Review hold after the source ends.</p>
       </div>
       <div class="section">
@@ -1578,6 +1589,8 @@ function constrainProject(field, target) {
   if (!p) return;
   if (field === 'audio.sourceGain' || field === 'audio.keyboard.gain') {
     setByPath(p, field, clamp(Number(getByPath(p, field)) || 0, 0, 1));
+  } else if (field === 'videoDim') {
+    p.videoDim = clamp(Number(p.videoDim) || 0, 0, 0.8);
   } else if (field === 'review.dim') {
     p.review.dim = clamp(Number(p.review.dim) || 0, 0, 0.95);
   } else if (field === 'hud.evalStart') {

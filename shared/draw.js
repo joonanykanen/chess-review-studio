@@ -290,6 +290,25 @@ function glyphX(ctx, r) {
   ctx.restore();
 }
 
+function glyphHash(ctx, r) {
+  ctx.save();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 0.16 * r;
+  ctx.lineCap = 'butt';
+  ctx.lineJoin = 'miter';
+  ctx.beginPath();
+  ctx.moveTo(-0.40 * r, -0.155 * r);
+  ctx.lineTo(0.40 * r, -0.155 * r);
+  ctx.moveTo(-0.40 * r, 0.155 * r);
+  ctx.lineTo(0.40 * r, 0.155 * r);
+  ctx.moveTo(-0.13 * r, -0.39 * r);
+  ctx.lineTo(-0.23 * r, 0.39 * r);
+  ctx.moveTo(0.23 * r, -0.39 * r);
+  ctx.lineTo(0.13 * r, 0.39 * r);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function glyphBook(ctx, r) {
   ctx.save();
   ctx.translate(0, 0.05 * r);
@@ -371,6 +390,9 @@ export function drawClassificationGlyph(ctx, classification, r) {
     case 'blunder':
       glyphChiselQuestion(ctx, -0.323 * r * 0.82, r, 0.82);
       glyphChiselQuestion(ctx, 0.323 * r * 0.82, r, 0.82);
+      break;
+    case 'checkmate':
+      glyphHash(ctx, r);
       break;
     default:
       glyphCheck(ctx, r);

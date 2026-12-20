@@ -7,7 +7,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createCanvas } from '@napi-rs/canvas';
 import {
-  CLASSIFICATION_ORDER, autoTitle, classificationOf, subtitleFor,
+  CLASSIFICATION_ORDER, FINISH_CLASSIFICATIONS, autoTitle, classificationOf, subtitleFor,
 } from '../shared/classifications.js';
 import {
   classificationCounts, drawOverlay, evalAt, evalToWhiteProb, layoutAnnotation,
@@ -32,7 +32,9 @@ function readReferenceData() {
 
 check('classification metadata is complete', () => {
   assert.equal(CLASSIFICATION_ORDER.length, 10);
-  for (const key of CLASSIFICATION_ORDER) {
+  assert.deepEqual(FINISH_CLASSIFICATIONS, ['checkmate']);
+  assert.ok(!CLASSIFICATION_ORDER.includes('checkmate'));
+  for (const key of [...CLASSIFICATION_ORDER, ...FINISH_CLASSIFICATIONS]) {
     const c = classificationOf(key);
     assert.ok(c.label && c.color && c.titleColor && typeof c.symbol === 'string');
     assert.ok(c.phrase);
@@ -95,13 +97,30 @@ check('every classification badge renders', () => {
   assert.equal(typeof globalThis.Path2D, 'function', 'Node badge renderer needs Path2D for the thumbs-up glyph');
   const canvas = createCanvas(64, 64);
   const ctx = canvas.getContext('2d');
-  for (const key of CLASSIFICATION_ORDER) {
+  for (const key of [...CLASSIFICATION_ORDER, ...FINISH_CLASSIFICATIONS]) {
     ctx.clearRect(0, 0, 64, 64);
     drawClassificationBadge(ctx, { classification: key, cx: 32, cy: 32, radius: 28 });
     const data = ctx.getImageData(0, 0, 64, 64).data;
     const opaque = Array.from(data).filter((_, i) => i % 4 === 3 && data[i] > 200).length;
     assert.ok(opaque > 500, `badge ${key} did not draw`);
   }
+});
+
+check('Checkmate is a finish marker, not a Game Review class', () => {
+  assert.equal(classificationOf('checkmate').symbol, '#');
+  const counts = classificationCounts({
+    events: [
+      { side: 'white', classification: 'great' },
+      { side: 'white', classification: 'checkmate' },
+      { side: 'black', classification: 'book' },
+      { side: 'black', classification: 'blunder' },
+    ],
+  });
+  assert.equal(counts.white.checkmate, undefined);
+  assert.equal(counts.white.great, 1);
+  assert.equal(counts.black.book, 1);
+  assert.equal(counts.black.blunder, 1);
+  assert.equal(counts.white.good, 0);
 });
 
 check('overlay composition draws the HUD, move cards and review card', () => {

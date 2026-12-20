@@ -83,6 +83,14 @@ export const CLASSIFICATIONS = {
     phrase: 'is a blunder',
     icon: 'blunder',
   },
+  checkmate: {
+    label: 'Checkmate',
+    color: '#7459d8',
+    titleColor: '#b19cff',
+    symbol: '#',
+    phrase: 'is checkmate',
+    icon: 'checkmate',
+  },
 };
 
 /** Order used in the game-review card and in the editor's picker. */
@@ -98,6 +106,9 @@ export const CLASSIFICATION_ORDER = [
   'miss',
   'blunder',
 ];
+
+/** Post-game finish badges. Not quality classifications and not counted in the Game Review. */
+export const FINISH_CLASSIFICATIONS = ['checkmate'];
 
 export const SIDES = ['white', 'black'];
 
