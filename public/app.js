@@ -15,7 +15,8 @@ import {
   reviewGeometry,
 } from '/shared/render.js';
 import { drawClassificationBadge, fillRound, rr } from '/shared/draw.js';
-import { buildClackSchedule, buildTimelinePlan } from '/shared/timeline.js';
+import { buildClackSchedule, buildMoveSoundSchedule, buildTimelinePlan, freezeConfig } from '/shared/timeline.js';
+import { MOVE_SOUND_KEYS } from '/shared/move-sounds.js';
 
 /* ------------------------------------------------------------------ */
 /* Icons                                                               */
@@ -32,6 +33,7 @@ const ICONS = {
 };
 
 const CLACK_URLS = Array.from({ length: 10 }, (_, i) => `/assets/keyboard/clack-${String(i + 1).padStart(2, '0')}.wav`);
+const MOVE_SOUND_URLS = MOVE_SOUND_KEYS.map((key) => ({ key, url: `/assets/moves/${key}.wav` }));
 
 /* ------------------------------------------------------------------ */
 /* State                                                               */
@@ -256,6 +258,7 @@ function cacheElements() {
     exportBtn: $('#export-btn'),
     saveState: $('#save-state'),
     saveStateText: $('#save-state-text'),
+    saveNowBtn: $('#save-now-btn'),
     helpBtn: $('#help-btn'),
     addMoveBtn: $('#add-move-btn'),
     moveList: $('#move-list'),
@@ -724,7 +727,7 @@ function applyAudioSettings() {
 // Preview keyboard clicks go through Web Audio. Creating a fresh HTMLAudio
 // element for every click works in Chrome but piles up media elements in
 // WebKit (Safari) and drags preview playback down to a slideshow.
-const previewAudio = { ctx: null, buffers: null, loading: null, failed: false };
+const previewAudio = { ctx: null, buffers: null, moveBuffers: null, loading: null, failed: false };
 
 function ensurePreviewAudio() {
   if (previewAudio.ctx) return previewAudio.ctx;
@@ -737,15 +740,18 @@ function ensurePreviewAudio() {
       const maybePromise = ctx.decodeAudioData(data.slice(0), resolve, reject);
       if (maybePromise && maybePromise.then) maybePromise.then(resolve, reject);
     });
-    previewAudio.loading = Promise.all(CLACK_URLS.map(async (url) => {
+    const load = async (url) => {
       const res = await fetch(url);
-      if (!res.ok) throw new Error(`Keyboard audio ${url} failed to load`);
+      if (!res.ok) throw new Error(`Audio ${url} failed to load`);
       return await decode(await res.arrayBuffer());
-    })).then((buffers) => {
-      previewAudio.buffers = buffers;
-    }).catch((err) => {
+    };
+    previewAudio.loading = Promise.all([
+      Promise.all(CLACK_URLS.map(load)).then((buffers) => { previewAudio.buffers = buffers; }),
+      Promise.all(MOVE_SOUND_URLS.map(async ({ key, url }) => [key, await load(url)]))
+        .then((entries) => { previewAudio.moveBuffers = Object.fromEntries(entries); }),
+    ]).then(() => undefined).catch((err) => {
       previewAudio.failed = true;
-      console.warn('Keyboard audio could not be prepared', err);
+      console.warn('Preview audio could not be prepared', err);
     });
     return ctx;
   } catch (err) {
@@ -789,6 +795,42 @@ function playClackSample(gain, variant = 0) {
   }
 }
 
+function playMoveSoundSample(key, gain) {
+  const ctx = ensurePreviewAudio();
+  const buffer = previewAudio.moveBuffers?.[key];
+  if (ctx && buffer) {
+    try {
+      const src = ctx.createBufferSource();
+      const g = ctx.createGain();
+      g.gain.value = clamp(Number(gain) || 0, 0, 1);
+      src.buffer = buffer;
+      src.connect(g);
+      g.connect(ctx.destination);
+      src.onended = () => {
+        try { src.disconnect(); g.disconnect(); } catch { /* ignore */ }
+      };
+      src.start();
+      return;
+    } catch (err) {
+      console.warn('Preview move sound could not play', err);
+    }
+  }
+  if (!ctx || previewAudio.failed) {
+    const a = new Audio(`/assets/moves/${key}.wav`);
+    a.volume = clamp(Number(gain) || 0, 0, 1);
+    a.play().catch(() => {});
+  }
+}
+
+async function auditionMoveSounds() {
+  const gain = Number(state.project?.audio?.moveSounds?.gain ?? 0.7);
+  resumePreviewAudio();
+  if (previewAudio.loading) await previewAudio.loading;
+  MOVE_SOUND_KEYS.forEach((key, i) => {
+    setTimeout(() => playMoveSoundSample(key, gain), i * 700);
+  });
+}
+
 async function auditionKeyboard() {
   const kb = state.project?.audio?.keyboard || {};
   const gain = Number(kb.gain ?? 0.6);
@@ -810,13 +852,16 @@ function triggerPreviewClacks(prevT, nowT) {
     state.lastClackOutputTime = nowT;
     return;
   }
-  const kb = state.project?.audio?.keyboard;
-  if (!kb || kb.enabled === false) {
+  const plan = getPlan();
+  if (!plan) {
     state.lastClackOutputTime = nowT;
     return;
   }
-  const plan = getPlan();
-  if (!plan) {
+  for (const hit of buildMoveSoundSchedule(state.project, plan)) {
+    if (hit.time > prevT && hit.time <= nowT) playMoveSoundSample(hit.key, hit.gain);
+  }
+  const kb = state.project?.audio?.keyboard;
+  if (!kb || kb.enabled === false) {
     state.lastClackOutputTime = nowT;
     return;
   }
@@ -1107,6 +1152,8 @@ function renderEventInspector(ev) {
   const meta = classMeta(ev.classification);
   const widthVal = Math.round(Number(ev.width ?? 423));
   const sideLabel = playerName(ev.side);
+  const defaultReadPause = freezeConfig(state.project).duration;
+  const isMate = FINISH_CLASSIFICATIONS.includes(ev.classification);
   els.inspector.innerHTML = `
     <div class="insp-top">
       <button class="btn btn-xs btn-ghost" type="button" data-action="back">${ICONS.back} Project</button>
@@ -1127,12 +1174,16 @@ function renderEventInspector(ev) {
       <div class="section-title">Timing</div>
       <div class="field-grid two">
         <label class="field"><span>Appears at</span>
-          <input class="input" type="number" step="0.1" min="0" data-ev="at" value="${Number(ev.at || 0).toFixed(1)}">
+          <input class="input" type="number" step="0.001" min="0" data-ev="at" value="${String(Number(Number(ev.at || 0).toFixed(3)))}">
         </label>
         <label class="field"><span>Duration</span>
           <input class="input" type="number" step="0.1" min="0.2" data-ev="dur" value="${Number(ev.dur || 7).toFixed(1)}">
         </label>
       </div>
+      <label class="field" style="margin-top:9px"><span>Read pause after typing (s)</span>
+        <input class="input" type="number" step="0.1" min="0" max="30" data-ev="readPause" placeholder="Default (${defaultReadPause.toFixed(1)} s)" value="${ev.readPause !== null && ev.readPause !== undefined && ev.readPause !== '' ? Number(ev.readPause).toFixed(1) : ''}">
+      </label>
+      <p class="hint">The video stays frozen this long after the last character appears. Leave blank to use the default. If the pause outlasts Duration, the card extends to cover it.</p>
       <div class="inline-actions">
         <button class="btn btn-xs btn-subtle" id="ev-set-at" type="button" data-action="ev-set-at">Set to playhead</button>
         <button class="btn btn-xs btn-subtle" id="ev-preview" type="button" data-action="ev-preview">${ICONS.play} Preview move</button>
@@ -1194,7 +1245,7 @@ function renderEventInspector(ev) {
       <div class="section-title">Evaluation & style</div>
       <div class="field-grid two">
         <label class="field"><span>Eval after move</span>
-          <input class="input" type="number" step="0.1" data-ev="eval" placeholder="No change" value="${ev.eval ?? ''}">
+          <input class="input" type="${isMate ? 'text' : 'number'}" step="0.1" data-ev="eval" placeholder="${isMate ? '#' : 'No change'}" value="${isMate ? '#' : (ev.eval ?? '')}" ${isMate ? 'disabled title="Checkmate is a result, not a decimal evaluation"' : ''}>
         </label>
         <label class="field"><span>Card width</span>
           <div class="range-row">
@@ -1203,7 +1254,7 @@ function renderEventInspector(ev) {
           </div>
         </label>
       </div>
-      <p class="hint">Evaluation is from White's point of view: positive favours White, negative favours Black. Leave blank to keep the bar unchanged.</p>
+      <p class="hint">${isMate ? 'Checkmate ends the game: the evaluation bar fills for the mating side and shows # instead of a decimal. The Eval after move field is disabled for Checkmate.' : "Evaluation is from White's point of view: positive favours White, negative favours Black. Leave blank to keep the bar unchanged."}</p>
       <div class="check-grid">
         <label class="check"><input type="checkbox" data-ev="sacrifice" ${ev.sacrifice ? 'checked' : ''}><span>Gift mark</span></label>
         <label class="check"><input type="checkbox" data-ev="clack" ${ev.clack === false ? '' : 'checked'}><span>Keyboard clacks</span></label>
@@ -1314,14 +1365,14 @@ function renderProjectSettings() {
         <div class="section-title">Freeze while cards type</div>
         <label class="check"><input type="checkbox" data-proj="freeze.enabled" ${p.freeze?.enabled !== false ? 'checked' : ''}><span>Freeze the video and mute dialogue while each explanation types in</span></label>
         <div class="field-grid two" style="margin-top:9px">
-          <label class="field"><span>Extra pause after typing (s)</span>
+          <label class="field"><span>Default read pause after typing (s)</span>
             <input class="input" type="number" step="0.1" min="0" max="6" data-proj="freeze.duration" value="${Number(p.freeze?.duration ?? 1.2).toFixed(1)}">
           </label>
           <label class="field"><span>Total added to final video</span>
             <input class="input" type="text" id="freeze-added" value="${((() => { const pl = getPlan(); return pl ? `+${pl.extraSeconds.toFixed(1)}s` : '—'; })())}" disabled>
           </label>
         </div>
-        <p class="hint">The source is held from the card’s appearance until the commentary has finished typing, then for this extra pause; the clip resumes afterwards. Keyboard clicks and the card typing play during the freeze. The source timeline, waveform and move markers stay in source seconds; the export gets longer by the full typing freeze plus the extra pause, and by the Game Review hold when enabled. Keep each card’s Duration long enough for its text.</p>
+        <p class="hint">The source is held from the card’s appearance until the commentary has finished typing, then for this pause; the clip resumes afterwards. Keyboard clicks and move sounds play during the freeze. Each move can override this pause in its Timing section. The source timeline, waveform and move markers stay in source seconds; the export gets longer by the full typing freeze, the read pauses, and the Game Review hold when enabled. If a read pause outlasts Duration, the card extends to cover it.</p>
       </div>
       <div class="section">
         <div class="section-title">Output</div>
@@ -1365,6 +1416,21 @@ function renderProjectSettings() {
           </div>
         </div>
         <p class="hint">There is only one source audio track; the studio adds keyboard clacks on top when rendering.</p>
+      </div>
+      <div class="section">
+        <div class="section-title">Move-made sounds</div>
+        <label class="check"><input type="checkbox" data-proj="audio.moveSounds.enabled" ${p.audio?.moveSounds?.enabled !== false ? 'checked' : ''}><span>Add a move sound before the typing</span></label>
+        <div class="field" style="margin-top:10px">
+          <span>Move sound level</span>
+          <div class="range-row">
+            <input type="range" min="0" max="1" step="0.01" data-proj="audio.moveSounds.gain" data-unit="%" value="${Number(p.audio?.moveSounds?.gain ?? 0.7)}">
+            <span class="range-value">${Math.round(Number(p.audio?.moveSounds?.gain ?? 0.7) * 100)}%</span>
+          </div>
+        </div>
+        <div class="inline-actions" style="margin-top:10px">
+          <button class="btn btn-xs btn-subtle" id="move-sound-test" type="button" data-action="move-sound-test">${ICONS.play} Test move sounds</button>
+        </div>
+        <p class="hint">Original sounds from the reference analysis. Book, Good, Best and Excellent use the standard chess-piece tick (White/Black variants). Great, Brilliant, Mistake, Inaccuracy and Blunder have their own effects, and Checkmate uses the chess.com CHECKMATE cue. Miss has no reference sound. Leave enough Reveal delay before typing so the sound can finish.</p>
       </div>
       <div class="section">
         <div class="section-title">Keyboard clacks</div>
@@ -1492,7 +1558,7 @@ function readControlValue(target, field) {
   }
   if (target.type === 'number' || target.type === 'range') {
     if (target.value.trim() === '') {
-      return field === 'eval' || field === 'review.at' ? null : undefined;
+      return field === 'eval' || field === 'review.at' || field === 'readPause' ? null : undefined;
     }
     const n = Number(target.value);
     return Number.isFinite(n) ? n : undefined;
@@ -1556,12 +1622,20 @@ function refreshRangeLabel(target) {
 function constrainEvent(ev, field, target) {
   const dur = state.duration || 0;
   if (field === 'at') {
-    ev.at = clamp(round2(Number(ev.at) || 0), 0, Math.max(0, dur - 0.05));
+    ev.at = clamp(Number((Number(ev.at) || 0).toFixed(3)), 0, Math.max(0, dur - 0.05));
     if (ev.at + Number(ev.dur || 0) > dur) ev.dur = Math.max(0.2, round2(dur - ev.at));
-    if (target) target.value = Number(ev.at).toFixed(1);
+    if (target) target.value = String(Number(Number(ev.at).toFixed(3)));
   } else if (field === 'dur') {
     ev.dur = clamp(round2(Number(ev.dur) || 0), 0.2, Math.max(0.2, dur - Number(ev.at || 0)));
     if (target) target.value = Number(ev.dur).toFixed(1);
+  } else if (field === 'readPause') {
+    if (ev.readPause === null || ev.readPause === undefined || ev.readPause === '') {
+      ev.readPause = null;
+      if (target) target.value = '';
+    } else {
+      ev.readPause = clamp(round2(Number(ev.readPause) || 0), 0, 30);
+      if (target) target.value = Number(ev.readPause).toFixed(1);
+    }
   } else if (field === 'width') {
     ev.width = clamp(Math.round(Number(ev.width) || 423), 260, 560);
   } else if (field === 'eval') {
@@ -1587,7 +1661,7 @@ function constrainEvent(ev, field, target) {
 function constrainProject(field, target) {
   const p = state.project;
   if (!p) return;
-  if (field === 'audio.sourceGain' || field === 'audio.keyboard.gain') {
+  if (field === 'audio.sourceGain' || field === 'audio.keyboard.gain' || field === 'audio.moveSounds.gain') {
     setByPath(p, field, clamp(Number(getByPath(p, field)) || 0, 0, 1));
   } else if (field === 'videoDim') {
     p.videoDim = clamp(Number(p.videoDim) || 0, 0, 0.8);
@@ -1634,6 +1708,7 @@ function afterEventEdit(ev, field) {
   state.dirty = true;
   setSaveState('dirty', 'Unsaved');
   updateEventDerivedUI(ev);
+  if (field === 'classification') renderInspector();
   refreshMoveList();
   syncOutputTimeFromSource();
   drawPreview();
@@ -1699,6 +1774,10 @@ function onInspectorClick(e) {
     case 'review-preview': previewReview(); break;
     case 'audio-test': {
       auditionKeyboard();
+      break;
+    }
+    case 'move-sound-test': {
+      auditionMoveSounds();
       break;
     }
     default: break;
@@ -2581,6 +2660,10 @@ function setupEventHandlers() {
   els.helpBtn.addEventListener('click', () => { if (!els.helpDialog.open) els.helpDialog.showModal(); });
   els.helpClose.addEventListener('click', () => els.helpDialog.close());
   els.exportBtn.addEventListener('click', startRender);
+  els.saveNowBtn?.addEventListener('click', async () => {
+    await saveNow();
+    if (!state.saveError) showToast('Project saved.', 'success');
+  });
   els.renderCancel.addEventListener('click', cancelRender);
   els.renderClose.addEventListener('click', closeRenderPanel);
 
@@ -2661,6 +2744,15 @@ function setupEventHandlers() {
       e.preventDefault();
       e.returnValue = '';
     }
+  });
+  // If the tab is closing while an edit is still in the 650ms autosave delay,
+  // try one last best-effort save. A visible Save now button covers the rest.
+  window.addEventListener('pagehide', () => {
+    if (!state.dirty || !state.project || !state.projectId) return;
+    try {
+      const url = `/api/projects/${encodeURIComponent(state.projectId)}`;
+      navigator.sendBeacon(url, new Blob([JSON.stringify(state.project)], { type: 'application/json' }));
+    } catch { /* ignore */ }
   });
 }
 

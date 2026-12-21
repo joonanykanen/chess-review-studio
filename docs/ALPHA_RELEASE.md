@@ -1,6 +1,6 @@
-# Chess Review Studio v0.1.0-alpha.3 — desktop alpha
+# Chess Review Studio v0.1.0-alpha.4 — desktop alpha
 
-The third desktop alpha: an Electron wrapper around the local Chess Review Studio
+The fourth desktop alpha: an Electron wrapper around the local Chess Review Studio
 editor. Each installer bundles Electron, Node, ffmpeg and ffprobe — no runtime
 dependencies.
 
@@ -8,22 +8,24 @@ dependencies.
 
 | Platform | Asset |
 |---|---|
-| macOS Apple Silicon (arm64) | `Chess-Review-Studio-0.1.0-alpha.3-mac-arm64.dmg` |
-| macOS Intel (x64) | `Chess-Review-Studio-0.1.0-alpha.3-mac-x64.dmg` |
-| Windows x64 | `Chess-Review-Studio-0.1.0-alpha.3-win-x64.exe` |
-| Linux x64 | `Chess-Review-Studio-0.1.0-alpha.3-linux-x86_64.AppImage` |
+| macOS Apple Silicon (arm64) | `Chess-Review-Studio-0.1.0-alpha.4-mac-arm64.dmg` |
+| macOS Intel (x64) | `Chess-Review-Studio-0.1.0-alpha.4-mac-x64.dmg` |
+| Windows x64 | `Chess-Review-Studio-0.1.0-alpha.4-win-x64.exe` |
+| Linux x64 | `Chess-Review-Studio-0.1.0-alpha.4-linux-x86_64.AppImage` |
 
 Checksums are attached as `SHA256SUMS.txt`.
 
-## What changed since alpha.2
+## What changed since alpha.3
 
-- Added a separate **Checkmate finish** marker: a sharp `#` tile beside the winning
-  player's HUD name and `#` appended to the notation. It is not one of the ten move
-  classes and is not counted in the Game Review.
-- Added a **Dim clip (black layer)** project setting, to keep bright clips from
-  washing out the evaluation bar and HUD.
-- Fixed a frame-count edge case when the container duration is slightly longer than
-  the video stream, so full-length sources render cleanly.
+- **Per-move reading pause** — a new Timing field overrides the default pause after
+  typing. If it outlasts Duration, the card extends to cover the freeze.
+- **Move-made sounds** — the original sounds from the reference analysis, matched in
+  K-weighted loudness, plus the chess.com CHECKMATE cue. Book/Good/Best/Excellent use
+  the side-specific standard tick; Great, Brilliant, Mistake, Inaccuracy, Blunder and
+  Checkmate have individual effects. A sound plays before the keyboard clacks.
+- **Checkmate eval** — the evaluation bar fills for the mating side and shows # instead
+  of a decimal; the Eval after move field is disabled for Checkmate.
+- **Save now** button in the top bar and a best-effort save when the tab closes.
 - Rebuilt all desktop installers from the new source.
 
 ## Expected OS warnings

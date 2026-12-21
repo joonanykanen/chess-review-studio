@@ -15,7 +15,8 @@ import {
 import { createDefaultProject } from '../lib/default-project.js';
 import { loadProjectAssets, readProject, registerFonts, APP_ROOT } from '../lib/node-common.js';
 import { probeVideo, renderProject } from '../lib/render-engine.js';
-import { buildClackSchedule, buildTimelinePlan } from '../shared/timeline.js';
+import { buildClackSchedule, buildMoveSoundSchedule, buildTimelinePlan } from '../shared/timeline.js';
+import { MOVE_SOUND_KEYS, moveSoundKeyFor } from '../shared/move-sounds.js';
 import { drawClassificationBadge } from '../shared/draw.js';
 
 const checks = [];
@@ -123,6 +124,23 @@ check('Checkmate is a finish marker, not a Game Review class', () => {
   assert.equal(counts.white.good, 0);
 });
 
+check('checkmate shows a # result and ignores numeric eval', () => {
+  const { project } = readProject('studio-demo-walt-vs-jesse');
+  const p = structuredClone(project);
+  p.hud.evalStart = 0;
+  p.hud.evalAnimation = 1;
+  p.events = [{ id: 'mate', at: 2, side: 'white', classification: 'checkmate', eval: 9.9 }];
+  assert.equal(evalAt(p, 1.9), 0);
+  assert.equal(evalAt(p, 2), Infinity);
+  assert.equal(evalToWhiteProb(evalAt(p, 2)), 1);
+  p.events[0].side = 'black';
+  assert.equal(evalAt(p, 2), -Infinity);
+  assert.equal(evalToWhiteProb(evalAt(p, 2)), 0);
+  p.events[0].classification = 'great';
+  p.events[0].eval = 1.2;
+  assert.ok(Math.abs(evalAt(p, 3) - 1.2) < 1e-9);
+});
+
 check('overlay composition draws the HUD, move cards and review card', () => {
   registerFonts();
   const ref = readReferenceData();
@@ -202,6 +220,27 @@ check('typing freezes shift the overlay and extend the output', () => {
   assert.equal(plain.overlayProject, plainProject);
 });
 
+check('per-move reading pause overrides the default and covers the card', () => {
+  const { project } = readProject('studio-demo-walt-vs-jesse');
+  const custom = structuredClone(project);
+  custom.events[0].readPause = 2.7;
+  custom.events[0].dur = 1; // shorter than the freeze — the card must still show
+  const plan = buildTimelinePlan(custom, { duration: 26.6, fps: 60 });
+  const hold = plan.holds.find((h) => h.eventIds.includes('d01'));
+  assert.equal(hold.postFrames, 162);
+  assert.equal(hold.postPauseSeconds, 2.7);
+  assert.equal(hold.extraFrames, hold.typingFrames + 162);
+  const overlay = plan.overlayProject.events.find((e) => e.id === 'd01');
+  assert.equal(overlay.dur, hold.pauseSeconds);
+  const other = plan.holds.find((h) => h.eventIds.includes('d02'));
+  assert.equal(other.postFrames, 84);
+  const zero = structuredClone(project);
+  zero.events[0].readPause = 0;
+  const zeroHold = buildTimelinePlan(zero, { duration: 26.6, fps: 60 }).holds.find((h) => h.eventIds.includes('d01'));
+  assert.equal(zeroHold.postFrames, 0);
+  assert.equal(zeroHold.extraFrames, zeroHold.typingFrames);
+});
+
 check('demo cards follow the dialogue lines they annotate', () => {
   const { project } = readProject('studio-demo-walt-vs-jesse');
   // Last moments the burned-in subtitle was visible in the source, checked with
@@ -241,6 +280,27 @@ check('Game Review holds the final frame, silently and at the end', () => {
   const offPlan = buildTimelinePlan(off, { duration: 26.6, fps: 60 });
   assert.equal(offPlan.reviewHold, null);
   assert.equal(offPlan.outputFrames, 3062);
+});
+
+check('move sounds map to the extracted originals and can be disabled', () => {
+  assert.deepEqual(moveSoundKeyFor({ classification: 'book', side: 'white' }), 'standard-white');
+  assert.deepEqual(moveSoundKeyFor({ classification: 'best', side: 'black' }), 'standard-black');
+  assert.equal(moveSoundKeyFor({ classification: 'great', side: 'white' }), 'great');
+  assert.equal(moveSoundKeyFor({ classification: 'inaccuracy', side: 'black' }), 'inaccuracy');
+  assert.equal(moveSoundKeyFor({ classification: 'miss', side: 'white' }), null);
+  assert.equal(moveSoundKeyFor({ classification: 'checkmate', side: 'white' }), 'checkmate');
+  for (const key of MOVE_SOUND_KEYS) {
+    assert.ok(fs.existsSync(path.join(APP_ROOT, 'assets', 'moves', `${key}.wav`)), `missing ${key}.wav`);
+  }
+  const { project } = readProject('studio-demo-walt-vs-jesse');
+  const plan = buildTimelinePlan(project, { duration: 26.6, fps: 60 });
+  const schedule = buildMoveSoundSchedule(project, plan);
+  assert.deepEqual(schedule.map((h) => h.key), ['inaccuracy', 'standard-white', 'brilliant', 'mistake']);
+  assert.ok(Math.abs(schedule[0].time - 10.2) < 1e-9);
+  assert.equal(schedule[0].gain, 0.7);
+  const off = structuredClone(project);
+  off.audio.moveSounds = { enabled: false, gain: 0.7 };
+  assert.deepEqual(buildMoveSoundSchedule(off, plan), []);
 });
 
 check('typing clacks follow the text reveal and respect per-move switches', () => {

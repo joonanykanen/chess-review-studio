@@ -8,6 +8,8 @@
  * click schedule for the preview and the ffmpeg renderer.
  */
 
+import { moveSoundKeyFor } from './move-sounds.js';
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const num = (v, fallback) => {
   const n = Number(v);
@@ -29,6 +31,17 @@ export function freezeConfig(project) {
     enabled: f.enabled !== false,
     duration: clamp(num(f.duration, DEFAULT_FREEZE.duration), 0, 10),
   };
+}
+
+/** Per-move override for the pause after the text has finished typing.
+ *  A blank `readPause` falls back to project.freeze.duration. */
+export function readPauseSeconds(project, ev) {
+  const raw = ev?.readPause;
+  if (raw !== null && raw !== undefined && raw !== '') {
+    const n = Number(raw);
+    if (Number.isFinite(n)) return clamp(n, 0, 30);
+  }
+  return freezeConfig(project).duration;
 }
 
 /** The Game Review freeze is a trailing hold: after the source ends, the last
@@ -90,21 +103,23 @@ export function buildTimelinePlan(project, { duration, fps } = {}) {
       if (!Number.isFinite(at) || at < 0 || at >= dur - 1e-9) continue;
       const frame = clamp(Math.round(at * F), 0, sourceFrames - 1);
       if (!byFrame.has(frame)) {
-        byFrame.set(frame, { sourceFrame: frame, eventIds: [], typingSeconds: 0 });
+        byFrame.set(frame, { sourceFrame: frame, eventIds: [], typingSeconds: 0, readPauseSeconds: 0 });
       }
       const group = byFrame.get(frame);
       group.eventIds.push(ev.id);
       group.typingSeconds = Math.max(group.typingSeconds, typingRevealSeconds(project, ev));
+      group.readPauseSeconds = Math.max(group.readPauseSeconds, readPauseSeconds(project, ev));
     }
   }
   const holds = [...byFrame.values()]
     .map((group) => {
       const typingFrames = Math.max(0, Math.round(group.typingSeconds * F));
+      const postFrames = Math.max(0, Math.round(group.readPauseSeconds * F));
       return {
         ...group,
         typingFrames,
-        postFrames: postPauseFrames,
-        extraFrames: typingFrames + postPauseFrames,
+        postFrames,
+        extraFrames: typingFrames + postFrames,
       };
     })
     .filter((h) => h.extraFrames > 0)
@@ -202,12 +217,17 @@ export function buildTimelinePlan(project, { duration, fps } = {}) {
   // continuous output time for its source time.
   let overlayProject = project;
   if (holds.length) {
+    const holdByEvent = new Map();
+    for (const h of holds) for (const id of h.eventIds) holdByEvent.set(id, h);
     overlayProject = {
       ...project,
       events: (project.events || []).map((ev) => {
         const at = num(ev.at, 0);
         const frame = clamp(Math.round(at * F), 0, sourceFrames);
-        return { ...ev, at: overlayTimeForFrame(frame) };
+        const hold = holdByEvent.get(ev.id);
+        // A hold can outlast a short card Duration after a read-pause override;
+        // keep the card visible until the frozen read time has actually ended.
+        return { ...ev, at: overlayTimeForFrame(frame), dur: Math.max(num(ev.dur, 7), hold?.pauseSeconds || 0) };
       }),
       review: project.review && Number.isFinite(Number(project.review.at))
         ? { ...project.review, at: outputTimeForSourceTime(Number(project.review.at)) }
@@ -251,6 +271,28 @@ function rng(seed) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
     return state / 4294967296;
   };
+}
+
+/**
+ * Build the move-sound schedule in output time. Sounds land on the same frame
+ * as the card (before typing and keyboard clicks when typing.delay leaves room).
+ * Returns [{ time, gain, key, eventId }].
+ */
+export function buildMoveSoundSchedule(project, plan) {
+  const cfg = project?.audio?.moveSounds || {};
+  if (cfg.enabled === false) return [];
+  const gain = Math.max(0, num(cfg.gain, 0.7));
+  if (!(gain > 0)) return [];
+  const overlay = plan?.overlayProject || project;
+  const maxTime = num(plan?.outputDuration, Infinity);
+  const items = [];
+  for (const ev of sortEvents(overlay)) {
+    const key = moveSoundKeyFor(ev);
+    const time = num(ev.at, NaN);
+    if (!key || !Number.isFinite(time) || time < 0 || time >= maxTime - 1e-4) continue;
+    items.push({ time, gain, key, eventId: ev.id });
+  }
+  return items;
 }
 
 /**

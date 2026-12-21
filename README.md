@@ -2,7 +2,8 @@
 
 A local editor that turns a source clip into a chess-review-style commentary video:
 animated move cards for the ten chess.com-style move flavours plus a sharp # Checkmate
-finish, an evaluation bar, a player HUD, typing keyboard clicks and a Game Review card. Preview everything live, then
+finish, original move-made sounds, an evaluation bar, a player HUD, typing keyboard
+clicks and a Game Review card. Preview everything live, then
 export a 720p or 1080p MP4 with ffmpeg. It runs in the browser from source and is
 available as an alpha desktop app for macOS, Windows and Linux.
 
@@ -19,19 +20,19 @@ available as an alpha desktop app for macOS, Windows and Linux.
 
 The demo uses a 26.6 s excerpt from *Breaking Bad*. See [Footage and attribution](#footage-and-attribution).
 
-## Desktop alpha — v0.1.0-alpha.3
+## Desktop alpha — v0.1.0-alpha.4
 
-[Download from GitHub Releases](https://github.com/joonanykanen/chess-review-studio/releases/tag/v0.1.0-alpha.3).
+[Download from GitHub Releases](https://github.com/joonanykanen/chess-review-studio/releases/tag/v0.1.0-alpha.4).
 The installers include Electron, Node, ffmpeg and ffprobe, so there is nothing else to install.
 
 | Platform | Installer |
 |---|---|
-| macOS Apple Silicon | [Chess-Review-Studio-0.1.0-alpha.3-mac-arm64.dmg](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.3/Chess-Review-Studio-0.1.0-alpha.3-mac-arm64.dmg) |
-| macOS Intel | [Chess-Review-Studio-0.1.0-alpha.3-mac-x64.dmg](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.3/Chess-Review-Studio-0.1.0-alpha.3-mac-x64.dmg) |
-| Windows x64 | [Chess-Review-Studio-0.1.0-alpha.3-win-x64.exe](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.3/Chess-Review-Studio-0.1.0-alpha.3-win-x64.exe) |
-| Linux x64 | [Chess-Review-Studio-0.1.0-alpha.3-linux-x86_64.AppImage](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.3/Chess-Review-Studio-0.1.0-alpha.3-linux-x86_64.AppImage) |
+| macOS Apple Silicon | [Chess-Review-Studio-0.1.0-alpha.4-mac-arm64.dmg](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.4/Chess-Review-Studio-0.1.0-alpha.4-mac-arm64.dmg) |
+| macOS Intel | [Chess-Review-Studio-0.1.0-alpha.4-mac-x64.dmg](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.4/Chess-Review-Studio-0.1.0-alpha.4-mac-x64.dmg) |
+| Windows x64 | [Chess-Review-Studio-0.1.0-alpha.4-win-x64.exe](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.4/Chess-Review-Studio-0.1.0-alpha.4-win-x64.exe) |
+| Linux x64 | [Chess-Review-Studio-0.1.0-alpha.4-linux-x86_64.AppImage](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.4/Chess-Review-Studio-0.1.0-alpha.4-linux-x86_64.AppImage) |
 
-[SHA-256 checksums](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.3/SHA256SUMS.txt)
+[SHA-256 checksums](https://github.com/joonanykanen/chess-review-studio/releases/download/v0.1.0-alpha.4/SHA256SUMS.txt)
 
 **This is an unsigned, unnotarized alpha — scary OS warnings are expected.**
 macOS: right-click the app → **Open**, then confirm (or allow it under System Settings →
@@ -60,9 +61,12 @@ exports stay in this folder.
   headings, commentary, eval changes and optional keyboard clicks.
 - A separate **# Checkmate** finish marker: a small sharp # beside the winning
   player's HUD name and # appended to the notation. It is not one of the ten
-  move-quality classes and is not counted in the Game Review.
+  move-quality classes and is not counted in the Game Review. Its eval result is # —
+  the bar fills for the mating side and the numeric Eval after move field is disabled.
 - **Dim clip** adds a black layer over the source only — useful on bright footage so
   the evaluation bar and HUD stay readable.
+- **Move-made sounds** extracted from the reference analysis, with per-class effects,
+  plus a per-move reading pause you can set independently of Duration.
 - **Typing freezes** hold the source and mute dialogue for each typewriter reveal,
   then add an extra pause before resuming. A **Game Review** card can freeze the final
   frame for a silent outro.
@@ -81,7 +85,7 @@ exports stay in this folder.
 - [Credits and licenses](CREDITS.md).
 
 ```bash
-npm test                                  # 12 offline checks
+npm test                                  # 15 offline checks
 npm run render -- studio-demo-walt-vs-jesse   # CLI export; see the guide
 ```
 
@@ -100,5 +104,6 @@ by [**Analysed Like Chess**](https://www.youtube.com/@analysedlikechess).
   license. Replace the excerpt/avatars with material you are allowed to use before
   redistributing a build. Rights-holder requests will be honoured.
 - **The full reference video is not included in this repository.** The keyboard click
-  samples and the text-only reference dataset are the only other material derived from
-  it. See [CREDITS.md](CREDITS.md) for the complete notice.
+  samples, the move-made sounds and the text-only reference dataset are the only other
+  material derived from it. The Checkmate cue is from the chess.com sounds clip credited
+  in [CREDITS.md](CREDITS.md); see that file for the complete notices.

@@ -104,6 +104,9 @@ export function classificationCounts(project) {
 /** Map a White-perspective evaluation in pawns to White's win probability.
  *  Lichess-style logistic; calibrated to the reference's evaluation bar. */
 export function evalToWhiteProb(evalPawns) {
+  const n = Number(evalPawns);
+  if (n === Infinity) return 1;
+  if (n === -Infinity) return 0;
   return 1 / (1 + Math.exp(-0.00368208 * numberOr(evalPawns, 0) * 100));
 }
 
@@ -119,6 +122,12 @@ export function evalAt(project, time) {
   for (const ev of sortedEvents(project)) {
     const at = numberOr(ev.at, 0);
     if (at > time) break;
+    // Checkmate is a terminal result, not a numeric evaluation. It fills the
+    // bar for the mating side and prints # instead of a decimal; any stored
+    // numeric eval on that event is ignored.
+    if (FINISH_CLASSIFICATIONS.includes(ev.classification)) {
+      return ev.side === 'black' ? -Infinity : Infinity;
+    }
     if (ev.eval === null || ev.eval === undefined || ev.eval === '') continue;
     const target = Number(ev.eval);
     if (!Number.isFinite(target)) continue;
@@ -160,7 +169,8 @@ export function drawHud(ctx, project, time, assets = {}) {
   if (project?.hud?.show === false) return;
   const { bar } = HUD;
   const evalValue = evalAt(project, time);
-  const prob = clamp(evalToWhiteProb(evalValue), 0, 1);
+  const isMate = !Number.isFinite(evalValue);
+  const prob = isMate ? (evalValue > 0 ? 1 : 0) : clamp(evalToWhiteProb(evalValue), 0, 1);
 
   ctx.save();
   // Optional backing plates for the player badges/names. Useful on bright
@@ -179,13 +189,14 @@ export function drawHud(ctx, project, time, assets = {}) {
   ctx.fillRect(bar.x, bar.y + bar.h * (1 - prob), bar.w, bar.h * prob + 1);
   ctx.restore();
 
-  // Evaluation number, placed at the leading side's end of the bar.
-  const blackLeads = evalValue <= 0.0005;
-  ctx.font = font(HUD.evalSize, 'medium');
+  // Evaluation number, placed at the leading side's end of the bar. A
+  // checkmate fills the bar for the winner and shows # instead of a decimal.
+  const blackLeads = isMate ? evalValue < 0 : evalValue <= 0.0005;
+  ctx.font = font(isMate ? HUD.evalSize + 4 : HUD.evalSize, isMate ? 'bold' : 'medium');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = blackLeads ? '#f2f0ed' : '#1b1916';
-  ctx.fillText(formatEval(evalValue), bar.x + bar.w / 2, blackLeads ? HUD.labelBaselineTop : HUD.labelBaselineBottom);
+  ctx.fillText(isMate ? '#' : formatEval(evalValue), bar.x + bar.w / 2, blackLeads ? HUD.labelBaselineTop : HUD.labelBaselineBottom);
 
   // Player cards: Black on top, White on the bottom.
   const black = project?.players?.black || {};

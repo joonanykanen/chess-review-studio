@@ -85,6 +85,13 @@ Download links live in the [README](../README.md) and the GitHub Releases page.
   and the Game Review counts stay exactly as they were.
 - **Dim clip** — an optional black layer over the source only, to keep a bright clip
   from washing out the evaluation bar and HUD.
+- **Read pauses per move** — each annotation can override the default post-typing
+  freeze. If the pause outlasts the card's Duration, the card automatically stays
+  visible through the freeze.
+- **Move-made sounds** — the original sounds from the reference analysis, played at
+  card start before typing. Book, Good, Best and Excellent use the side-specific
+  standard piece tick; Great, Brilliant, Mistake, Inaccuracy and Blunder each have
+  their own effect, and Checkmate uses the chess.com CHECKMATE cue.
 - **Per-move editor** — time, duration, side, move number, actor, notation, custom
   title, commentary, “Better was …”, tag, evaluation-after-move, card width, gift
   (sacrifice) sub-badge, keyboard clack on/off and precise badge/card positions.
@@ -123,8 +130,9 @@ Download links live in the [README](../README.md) and the GitHub Releases page.
   shown; the Game Review card is placed at the clip end on a frozen last frame for a
   4 s hold (editable). New projects start with typing freezes and typing keyboard
   clicks enabled.
-- **Projects** — every project is a folder with plain JSON; autosave, rename, notes,
-  delete, project switcher, avatars for White/Black, optional HUD name plates.
+- **Projects** — every project is a folder with plain JSON; autosave plus a visible
+  **Save now** button and a save-on-close fallback, rename, notes, delete, project
+  switcher, avatars for White/Black, optional HUD name plates.
 - **Local export** — H.264/AAC MP4, 1280×720 or 1920×1080, 24/30/60 fps, CRF 14/16/20;
   background job with live progress, cancel and a download link.
 - **No cloud, no accounts** — projects, media and exports live under `projects/` next
@@ -180,6 +188,7 @@ card shows the title that will appear; the subtitle is always generated.
 
 | Field | Notes |
 |---|---|
+| Reading pause after typing (s) | Per-move extra freeze after the last character appears. Leave blank to use the project default (Freeze while cards type). If it outlasts Duration, the card extends automatically. |
 | Appears at / Duration | `Appears at` is source seconds; `Duration` is how long the card is on screen. `Add move` uses the playhead and a 6.5 s default (clamped to the clip). The typing freeze plus extra pause starts at `Appears at`; keep `Duration` long enough to cover them. |
 | Classification | One of the ten move classes, or the separate Checkmate finish; changes colour, glyph, title phrase and move symbol. |
 | Side | White or Black. Used for the HUD/Game Review counts and the actor default. |
@@ -218,6 +227,9 @@ The title is `"<notation> <class phrase>"` unless you type a custom title:
 `Checkmate` is a finish marker rather than a move-quality rating. Its card gets the `#`
 notation suffix and a small sharp `#` tile beside the winning player's HUD name instead
 of a round classification badge. It is not one of the ten Game Review count rows.
+A checkmate is also terminal for the evaluation bar: it fills for the mating side and
+shows `#` instead of a decimal, and the **Eval after move** field is disabled/ignored
+for that event.
 
 So `Notation: Downstairs`, class Best becomes **“Downstairs is best”** and subtitle
 `1... Mike · Downstairs`. `Allows The Call`, class Blunder becomes
@@ -232,9 +244,10 @@ The reference pauses the picture when a move explanation appears. The studio fre
 the source for the **whole typewriter reveal** and then holds an **extra pause after
 typing**, controlled by **Project → Freeze while cards type**:
 
-- **On by default.** The extra pause after typing is 1.2 s for new projects (1.4 s in
-  the Studio Demo). The total freeze for a card is
-  *typing delay + commentary typing time + extra pause*.
+- **On by default.** The default read pause after typing is 1.2 s for new projects
+  (1.4 s in the Studio Demo). Each move can override it with its own **Read pause
+  after typing (s)** field in the Timing section. The total freeze for a card is
+  *typing delay + commentary typing time + read pause*.
 - At the card's start the source video is **held on the current frame** and the source
   audio is **muted**. The card types in, keyboard clicks run, and the eval bar animates
   while the scene stays frozen. When the commentary finishes typing, the scene remains
@@ -258,14 +271,13 @@ typing**, controlled by **Project → Freeze while cards type**:
   Review card time remain in **source seconds**, so place cards against the dialogue
   first.
 - Card starts that round to the same output frame share one hold; that hold uses the
-  longest typing time among the cards. Freeze lengths are quantised to the project's
-  output frame rate for preview/export consistency.
-- Turning the switch off restores a straight source timeline. The setting is
-  project-wide: the extra pause is the same for every card, while the typing portion is
-  derived per card. There is no per-move freeze override.
-- Keep each card's **Duration** long enough for its typing freeze plus the extra pause.
-  The freeze is derived from the text and typing settings, not capped by `Duration`; if
-  `Duration` is shorter, the card fades before the scene resumes.
+  longest typing time and read pause among the cards. Freeze lengths are quantised to
+  the project's output frame rate for preview/export consistency.
+- Turning the switch off restores a straight source timeline. The project field is the
+  default read pause; each card's **Read pause after typing (s)** overrides it. The
+  typing portion is derived per card from its text and reveal speed.
+- **Duration** is the minimum time the card stays on screen. If the typing freeze plus
+  read pause outlasts it, the card automatically extends to cover the hold.
 
 ![Typing freeze in the preview](screenshots/pause-preview.png)
 ![The extra pause after typing finishes](screenshots/pause-after-typing.png)
@@ -333,7 +345,7 @@ is on by default and adds a trailing hold after the source has finished playing:
 
 ---
 
-## Audio and keyboard clacks
+## Audio, move sounds and keyboard clacks
 
 - **Source audio level** (Audio tab) controls the level of the clip's own audio in the
   preview and export (0–100%). Typing freezes mute the source automatically for the
@@ -350,6 +362,16 @@ is on by default and adds a trailing hold after the source has finished playing:
 - Clicks are enabled globally, have a level control, and can be muted per move with the
   **Keyboard clacks** switch in the Move inspector. **Test clack** auditions the current
   style immediately.
+- **Move-made sounds** are enabled by default (`audio.moveSounds.enabled`, level
+  `audio.moveSounds.gain`, default 0.7). A sound starts on the card's first frame, before
+  typing. The extracted originals are in `assets/moves/`: `standard-white.wav` and
+  `standard-black.wav` cover Book, Good, Best and Excellent; `great.wav`,
+  `brilliant.wav`, `mistake.wav`, `inaccuracy.wav` and `blunder.wav` are the individual
+  effects. Checkmate uses the chess.com CHECKMATE cue; Miss has no reference sound.
+  **Test move sounds** auditions all eight in sequence. The reveal delay for new
+  projects is 0.6 s so the longest sound ends before typing starts. All eight files are
+  level-matched to −25.5 LUFS K-weighted (peak below −0.2 dBFS) before the project-level
+  move-sound gain.
 - The preview runs the **same deterministic schedule** as the export: the click times are
   computed from the shifted card times, the typing speed and the body text, not triggered
   from video frames. In a normal typed card, keyboard clicks cover the typing and stop
@@ -531,7 +553,8 @@ projects/<project-id>/
   "annotations": { "fadeIn": 0.22, "fadeOut": 0.22 },
   "audio": {
     "sourceGain": 1.0,
-    "keyboard": { "enabled": true, "gain": 0.55, "mode": "typing" }
+    "keyboard": { "enabled": true, "gain": 0.55, "mode": "typing" },
+    "moveSounds": { "enabled": true, "gain": 0.7 }
   },
   "review": {
     "show": true, "at": 26.6, "title": "Game Review", "footer": "",
@@ -551,6 +574,7 @@ An event:
   "id": "d01",
   "at": 10.2,                      // seconds, after its dialogue line
   "dur": 6.8,
+  "readPause": 2.5,                  // optional; blank uses project default
   "side": "black",                  // "white" | "black"
   "moveNo": "1...",
   "notation": "Did You Do It",
@@ -600,7 +624,7 @@ last opened project id in local storage.
 | ← / → | Seek 1 s (with Shift: 5 s) |
 | Delete / Backspace | Delete the selected move (confirmation shown) |
 | Esc | Close the Move inspector (when not in an input/dialog) |
-| ⌘/Ctrl + S | Save now (autosave is already on) |
+| ⌘/Ctrl + S | Save now (also the Save now button; autosave is already on) |
 
 The transport also has −5 s and +5 s buttons. Clicking a move in the Moves list jumps
 to the point where its card is fully revealed; **Preview move** plays the move from its
@@ -614,7 +638,7 @@ start so you can watch the typewriter reveal.
 npm test
 ```
 
-`scripts/test.js` runs twelve checks with no browser or external service:
+`scripts/test.js` runs fifteen checks with no browser or external service:
 
 - classification metadata,
 - auto titles / subtitle symbols,
@@ -623,14 +647,16 @@ npm test
 - drawing of every classification glyph (including the Checkmate finish),
 - Checkmate stays out of the Game Review counts,
 - overlay composition of HUD/move card/Game Review card,
-- the per-card typing-freeze plan (typing duration + extra pause, quantisation, shifted
-  overlay/review times and output length),
+- the per-card typing-freeze plan (typing duration + default pause, per-move
+  read-pause overrides, quantisation, shifted overlay/review times and output length),
 - demo card order and speaker attribution against the source subtitle end times (each
   card starts after its line and belongs to its speaker; the Game Review follows the
   dialogue),
 - the Game Review tail: the final frame is held, the card onset is not shifted past the
   tail, and no keyboard clicks are scheduled there,
 - the typing keyboard schedule and per-move clack switches,
+- classification-to-move-sound mapping and the extracted sound assets,
+- checkmate terminal eval handling (a # result, no numeric eval),
 - a full mini end-to-end render through ffmpeg (including a typing freeze and extra
   pause), probing the result for H.264/AAC at 1280×720.
 
@@ -653,14 +679,15 @@ The tests read the Studio Demo in `projects/` and the text-only dataset in `docs
 - **Keyboard clicks are bundled** and can only be changed by replacing the WAV files in
   `assets/keyboard/` (keep the ten standard names for preview parity). The bundled
   clicks come from the reference clip; see [CREDITS](../CREDITS.md).
-- **Typing freezes are project-wide.** The extra pause after typing is the same for every
-  card; the typing portion varies with each card's commentary and reveal speed. There is
-  no per-move freeze override yet. Timeline and numeric times stay in source seconds, so
-  the exported file is longer by the sum of every typing freeze, extra pause and review
-  hold.
-- **The freeze is not capped by the card's Duration.** It runs for the derived typing
-  time plus the extra pause even if that outlasts the card; set Duration long enough for
-  the typed explanation and its pause.
+- **The freeze is derived per move.** The typing portion varies with each card's
+  commentary and reveal speed; the read pause defaults to the project setting and can be
+  overridden per move. The card automatically extends if the hold outlasts Duration.
+  Timeline and numeric times stay in source seconds, so the exported file is longer by
+  the sum of every freeze, read pause and review hold.
+- **The move sounds cover the classes present in the reference.** Book, Good, Best and
+  Excellent use the side-specific standard piece tick; Great, Brilliant, Mistake,
+  Inaccuracy and Blunder have their own audio. Checkmate has the chess.com CHECKMATE
+  cue; Miss has no reference sound.
 - **The Game Review freeze is a trailing hold.** The source still plays to its end; only
   then does the held final frame appear for `review.hold` seconds. Put Appears at at the
   end for the clean frozen outro. Turn the checkbox off to use the earlier behavior.
@@ -692,7 +719,8 @@ chess-review-studio/
 ├── CREDITS.md
 ├── assets/
 │   ├── fonts/                # Roboto cuts + OFL license
-│   └── keyboard/             # ten keyboard clack WAVs
+│   ├── keyboard/             # ten keyboard clack WAVs
+│   └── moves/               # extracted move-made sounds by class/side
 ├── desktop/
 │   ├── main.cjs              # Electron shell: local server + BrowserWindow
 │   └── build/icon.png        # app icon

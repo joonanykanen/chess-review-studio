@@ -16,6 +16,22 @@
   its sound effects remain the property of their respective rights holders; the clicks
   are included under the same attribution and non-commercial demo terms as the footage,
   and are not separately licensed.
+- **Move-made sounds** (`assets/moves/*.wav`) — the per-class sounds heard at the start
+  of cards in the same **Analysed Like Chess** reference video
+  (https://www.youtube.com/watch?v=Ef3MhXWWaWA): the neutral White/Black piece tick for
+  Book/Good/Best/Excellent, plus separate sounds for Great, Brilliant, Mistake,
+  Inaccuracy and Blunder. They were cut from the reference audio, resampled to 48 kHz
+  mono and K-weighted loudness-matched. The reference clip and its sound effects remain
+  the property of their respective rights holders and are included under the same
+  attribution and non-commercial demo terms as the footage; they are not separately
+  licensed.
+- **Chess.com checkmate sound** (`assets/moves/checkmate.wav`) — the CHECKMATE effect
+  from **“Sound Effects - Chess.com Sounds”** by **𝗙𝗨𝗡𝗡𝗘𝗥**
+  (https://www.youtube.com/watch?v=uDvvwfHY8dk). It is the second-last sound in that
+  clip (cut after CHECK, before GAME OVER), trimmed, resampled to 48 kHz mono and
+  level-matched. The sound and chess.com brand remain the property of their respective
+  rights holders; it is included for the non-commercial demo with attribution, not
+  under a separate license.
 - **Thumbs-up icon** used for the "Excellent" classification — Font Awesome Free 6.7.2
   solid `thumbs-up` icon, © Fonticons, Inc., icons licensed CC BY 4.0
   (https://fontawesome.com/license/free). The path is embedded in `shared/draw.js`;
