@@ -1,6 +1,6 @@
-# Chess Review Studio v0.1.0-alpha.4 — desktop alpha
+# Chess Review Studio v0.1.0-alpha.5 — desktop alpha
 
-The fourth desktop alpha: an Electron wrapper around the local Chess Review Studio
+The fifth desktop alpha: an Electron wrapper around the local Chess Review Studio
 editor. Each installer bundles Electron, Node, ffmpeg and ffprobe — no runtime
 dependencies.
 
@@ -8,24 +8,20 @@ dependencies.
 
 | Platform | Asset |
 |---|---|
-| macOS Apple Silicon (arm64) | `Chess-Review-Studio-0.1.0-alpha.4-mac-arm64.dmg` |
-| macOS Intel (x64) | `Chess-Review-Studio-0.1.0-alpha.4-mac-x64.dmg` |
-| Windows x64 | `Chess-Review-Studio-0.1.0-alpha.4-win-x64.exe` |
-| Linux x64 | `Chess-Review-Studio-0.1.0-alpha.4-linux-x86_64.AppImage` |
+| macOS Apple Silicon (arm64) | `Chess-Review-Studio-0.1.0-alpha.5-mac-arm64.dmg` |
+| macOS Intel (x64) | `Chess-Review-Studio-0.1.0-alpha.5-mac-x64.dmg` |
+| Windows x64 | `Chess-Review-Studio-0.1.0-alpha.5-win-x64.exe` |
+| Linux x64 | `Chess-Review-Studio-0.1.0-alpha.5-linux-x86_64.AppImage` |
 
 Checksums are attached as `SHA256SUMS.txt`.
 
-## What changed since alpha.3
+## What changed since alpha.4
 
-- **Per-move reading pause** — a new Timing field overrides the default pause after
-  typing. If it outlasts Duration, the card extends to cover the freeze.
-- **Move-made sounds** — the original sounds from the reference analysis, matched in
-  K-weighted loudness, plus the chess.com CHECKMATE cue. Book/Good/Best/Excellent use
-  the side-specific standard tick; Great, Brilliant, Mistake, Inaccuracy, Blunder and
-  Checkmate have individual effects. A sound plays before the keyboard clacks.
-- **Checkmate eval** — the evaluation bar fills for the mating side and shows # instead
-  of a decimal; the Eval after move field is disabled for Checkmate.
-- **Save now** button in the top bar and a best-effort save when the tab closes.
+- **Balanced Brilliant sound** — the Brilliant cue now layers the original Brilliant
+  sound with the White standard book-move tick at equal K-weighted weight. The combined
+  mix is re-normalized to −25.5 LUFS, so it stays level-matched with the other move
+  sounds and keeps the project’s move-sound gain.
+- Updated the sound and credit notes accordingly.
 - Rebuilt all desktop installers from the new source.
 
 ## Expected OS warnings

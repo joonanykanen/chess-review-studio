@@ -10,11 +10,14 @@ https://www.youtube.com/watch?v=Ef3MhXWWaWA
 | great.wav | 96.883–97.245 | Great |
 | mistake.wav | 61.166–61.681 | Mistake |
 | blunder.wav | 148.696–149.155 | Blunder |
-| brilliant.wav | 196.948–197.490 | Brilliant |
+| brilliant.wav | 196.948–197.490 + 6.875–6.966 (layered) | Brilliant (balanced: original Brilliant + white tick) |
 | inaccuracy.wav | 241.934–242.113 | Inaccuracy |
 | checkmate.wav | 9.629–9.995 (chess.com clip) | Checkmate |
 
-The reference analysis has no separate sound for Miss, so Miss stays silent.
+Brilliant is the selected **balanced** layer: the original Brilliant cue plus the White
+standard-move tick at equal K-weighted weight, with the combined mix re-normalized to
+the same −25.5 LUFS target. The reference analysis has no separate sound for Miss, so
+Miss stays silent.
 The Checkmate cue comes from the chess.com sounds clip linked in CREDITS.md
 (the CHECKMATE sound, the second-last effect in that clip).
 All files are 48 kHz mono PCM.

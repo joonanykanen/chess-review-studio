@@ -364,10 +364,12 @@ is on by default and adds a trailing hold after the source has finished playing:
   style immediately.
 - **Move-made sounds** are enabled by default (`audio.moveSounds.enabled`, level
   `audio.moveSounds.gain`, default 0.7). A sound starts on the card's first frame, before
-  typing. The extracted originals are in `assets/moves/`: `standard-white.wav` and
+  typing. The level-matched sound files live in `assets/moves/`: `standard-white.wav` and
   `standard-black.wav` cover Book, Good, Best and Excellent; `great.wav`,
-  `brilliant.wav`, `mistake.wav`, `inaccuracy.wav` and `blunder.wav` are the individual
-  effects. Checkmate uses the chess.com CHECKMATE cue; Miss has no reference sound.
+  `mistake.wav`, `inaccuracy.wav` and `blunder.wav` are the individual effects.
+  `brilliant.wav` is a balanced layer of the original Brilliant cue and the White
+  standard-move tick at equal K-weighted weight, re-normalized to −25.5 LUFS.
+  Checkmate uses the chess.com CHECKMATE cue; Miss has no reference sound.
   **Test move sounds** auditions all eight in sequence. The reveal delay for new
   projects is 0.6 s so the longest sound ends before typing starts. All eight files are
   level-matched to −25.5 LUFS K-weighted (peak below −0.2 dBFS) before the project-level

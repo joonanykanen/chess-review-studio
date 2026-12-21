@@ -17,12 +17,13 @@
   are included under the same attribution and non-commercial demo terms as the footage,
   and are not separately licensed.
 - **Move-made sounds** (`assets/moves/*.wav`) — the per-class sounds heard at the start
-  of cards in the same **Analysed Like Chess** reference video
-  (https://www.youtube.com/watch?v=Ef3MhXWWaWA): the neutral White/Black piece tick for
-  Book/Good/Best/Excellent, plus separate sounds for Great, Brilliant, Mistake,
-  Inaccuracy and Blunder. They were cut from the reference audio, resampled to 48 kHz
-  mono and K-weighted loudness-matched. The reference clip and its sound effects remain
-  the property of their respective rights holders and are included under the same
+  of cards in the **Analysed Like Chess** reference video
+  (https://www.youtube.com/watch?v=Ef3MhXWWaWA): the neutral White/Black piece tick
+  for Book/Good/Best/Excellent, plus separate sounds for Great, Mistake, Inaccuracy and
+  Blunder. Brilliant is a balanced layer of the original Brilliant cue plus the White
+  standard-move tick. They were cut from the reference audio, resampled to 48 kHz mono
+  and K-weighted loudness-matched. The reference clip and its sound effects remain the
+  property of their respective rights holders and are included under the same
   attribution and non-commercial demo terms as the footage; they are not separately
   licensed.
 - **Chess.com checkmate sound** (`assets/moves/checkmate.wav`) — the CHECKMATE effect

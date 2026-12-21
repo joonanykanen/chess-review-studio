@@ -2,7 +2,8 @@
  * Mapping from a move classification to the move-created sound taken from
  * the reference analysis video. Standard moves use a neutral chess-piece tick
  * (there is a distinct higher White variant and lower Black variant); Great,
- * Brilliant, Mistake, Inaccuracy and Blunder each have their own effect.
+ * Mistake, Inaccuracy and Blunder each have their own effect. Brilliant is the
+ * balanced blend of the original Brilliant cue plus the White standard-move tick.
  *
  * Excellent uses the standard move tick. The chess.com CHECKMATE cue (from the
  * Sound Effects - Chess.com Sounds clip) is used for Checkmate; Miss stays silent.
